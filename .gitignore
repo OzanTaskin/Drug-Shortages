@@ -2,6 +2,14 @@
 # Les tables nettoyées (data/clean, 20 Mo) et le panel (data/final, < 1 Mo) SONT versionnés : ce sont le dataset livré.
 dataset/data/raw/
 dataset/data/diagnostics/
+# Ventes par présentation et par mois (1,7 million de lignes, environ 19 Mo) : régénérée depuis le brut par
+# `python -m nettoyage medicam` (35 s). Son résumé reste dans data/clean/manifeste.json (versionné).
+dataset/data/clean/consommation_cip_mensuelle.parquet
+# Zone d'attente (environ 60 Mo de téléchargements d'essai) : seuls son README et le bilan des pistes sont versionnés.
+dataset/data/candidates/**
+!dataset/data/candidates/README.md
+!dataset/data/candidates/pistes/
+!dataset/data/candidates/pistes/SYNTHESE.md
 
 # Tests de modèles : locaux, non versionnés (ils servent à vérifier que le dataset va dans le bon sens)
 dataset/data/resultats/

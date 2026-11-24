@@ -1,0 +1,173 @@
+\begin{center}
+\colorbox{fond}{\begin{minipage}{0.97\linewidth}\vspace{4pt}
+\chiffre{58\,410}{lignes substance $\times$ mois, 60 colonnes, aucune case vide}\hfill
+\chiffre{66\,929}{épisodes de pénurie distincts dans 7 pays}\hfill
+\chiffre{2,8$\times$}{le hasard parmi les 30 substances désignées chaque mois}\hfill
+\chiffre{11}{vues dans le dashboard, dont 4 sur la prédiction}
+\vspace{4pt}\end{minipage}}
+\end{center}
+
+Les agences du médicament publient la liste des pénuries \emph{en cours}, mais personne ne publie de prévision.
+Nous avons construit un dataset qui permet de poser la question, d'évaluer une prévision sans tricher sur le temps,
+et de l'explorer dans un dashboard. Ce document résume où nous en sommes et la suite.
+
+\section{Trois questions, figées le 24 novembre 2026}
+
+Les études de faisabilité nous ont conduits à reformuler les questions de départ pour qu'elles mesurent une vraie
+anticipation et qu'elles correspondent exactement aux données disponibles. Elles suivent le parcours d'une pénurie :
+elle arrive, elle se propage, elle s'aggrave ou non.
+
+\begin{table}[H]\small
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}p{2.6cm}X@{}}
+\toprule
+1. Prédire & Parmi les substances commercialisées en France sans pénurie récente, lesquelles entreront en pénurie dans
+les 3 mois ? Pour une substance (code ATC5) calme au mois $t$ (ni affichée sur la page de l'ANSM depuis 12 mois, ni
+signalée l'année publiée), y aura-t-il un signalement de rupture entre $t+1$ et $t+3$ ? \\
+2. Diffusion & Quand un médicament entre en pénurie, ses substituts (même groupe générique) deviennent-ils plus
+fragiles ? \\
+3. Gravité & Parmi les pénuries déclarées, lesquelles deviennent des ruptures avérées plutôt qu'un simple risque ? \\
+\bottomrule
+\end{tabularx}
+\caption{Les questions du projet. Les caractéristiques qui rendent une substance vulnérable se lisent dans le modèle de
+la question 1 ; l'ordre d'arrivée des pénuries entre pays européens est un résultat complémentaire.}
+\end{table}
+
+Deux choix rendent la question principale exigeante et honnête. D'abord, on n'évalue que les substances
+\emph{calmes} : une substance déjà signalée le sera presque toujours de nouveau (97\,\% des cas positifs de 2025),
+et prédire cette répétition n'apprend rien. Ensuite, la mesure est concrète : chaque mois, le modèle désigne les 30
+substances qu'il juge les plus à risque, et l'on compte combien entrent vraiment en pénurie, comparé au hasard et à
+l'historique seul. La version facile (toutes les substances) sert de repère avec la littérature, où l'on trouve des
+AUC du même ordre que la nôtre sur cette version (environ 0,85).
+
+\section{Un dataset en trois niveaux, propre et rejouable}
+
+\begin{table}[H]\small
+\begin{tabularx}{\linewidth}{@{}p{1.9cm}p{3.0cm}X@{}}
+\toprule
+\textbf{Niveau} & \textbf{Dossier} & \textbf{Contenu} \\
+\midrule
+1. Brut & \var{data/raw/} & 903 fichiers officiels (environ 1,1 Go), gardés tels que reçus ; chaque fichier a son empreinte SHA-256 dans un manifeste, vérifiée avant chaque construction. \\
+2. Nettoyé & \var{data/clean/} & 28 tables Parquet : épisodes de pénurie de 7 pays, 22\,501 signalements à l'ANSM (2019-2025), 12\,465 déclarations avec gravité et cause (data.ansm), consommation mensuelle par substance (1\,560 substances) et par présentation (1,7 million de lignes, 2015-2026), univers des médicaments et son historique (BDPM). 76 contrôles. \\
+3. Final & \var{data/final/} & \var{panel\_fr} : 885 substances $\times$ 66 mois (04/2020 à 09/2025), 60 colonnes, aucune valeur vide, découpage temporel ; \var{schema\_panel.json} donne le rôle de chaque colonne. 70 contrôles. \\
+\bottomrule
+\end{tabularx}
+\caption{Les trois niveaux. Les niveaux 2 et 3 sont versionnés ; le niveau 1 se régénère par \var{python -m collecte}.}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.80\linewidth]{figures/couverture.pdf}
+\caption{Période couverte par chaque source (traits : archives) et fenêtre du panel.}
+\end{figure}
+
+\subsection{Une règle de temps qui empêche toute fuite}
+Une variable d'une ligne (substance, mois $t$) n'utilise que ce qui était \emph{publié} à la fin du mois $t$ : les
+signalements d'une année ne sont lus qu'à partir d'avril de l'année suivante, la consommation qu'à partir de la fin
+de son semestre de publication, une pénurie qu'à partir de la photo où elle apparaît. Les listes du jour étant les
+seules publiées, nous avons reconstruit le passé à partir des archives de la Wayback Machine (page de l'ANSM depuis
+2015). Des contrôles recalculent les variables indépendamment et vérifient, en effaçant tout ce qui suit un mois
+donné, que la valeur de ce mois ne change pas.
+
+\subsection{Ce que nous avons ajouté cette semaine}
+\begin{itemize}
+\item \textbf{Gravité et cause de chaque déclaration} : nouvelle source data.ansm (table \var{ansm\_declarations}),
+  rupture avérée ou simple risque, causes regroupées en 8 familles (production, demande, approvisionnement, qualité,
+  réglementaire, logistique, arrêt, autre), code du médicament sur toute la période.
+\item \textbf{Douze variables issues des travaux de référence} : historique de la page ANSM sur 12 et 24 mois, formes
+  du marché (orale solide, ophtalmique, cutanée, inhalée), âge de la substance, prix relatif (rang et écart à la
+  classe), avec un indicateur explicite quand le prix est inconnu.
+\item \textbf{Un schéma du panel} : chaque colonne déclare son rôle (clé, cible, population, variable, couverture),
+  sa famille et ses questions ; un modèle sait exactement quelles colonnes il a le droit de lire.
+\item \textbf{Les ventes par présentation} (Medic'AM, 1,7 million de lignes, groupe générique et date officielle de mise en
+  ligne de chaque semestre) : la base de la question de la diffusion. Les dates officielles confirment aussi que le
+  panel ne lit jamais une consommation avant sa publication.
+\item \textbf{Une procédure d'intégration} (\var{data/candidates/}) : toute nouvelle source suit le même chemin
+  (collecte avec empreinte, table nettoyée et contrôlée, variables datées, documentation), prête pour les sources
+  que nous recherchons.
+\end{itemize}
+
+\section{Premiers résultats}
+
+\subsection{Question 1 : on anticipe 2,8 fois mieux que le hasard}
+En validation glissante (test sur chaque année de 2022 à 2025, entraînement strictement antérieur, trois mois
+d'écart), une forêt aléatoire sur 33 variables obtient une AUC moyenne de 0,73. Parmi les 30 substances qu'elle
+désigne chaque mois, la proportion qui entre réellement en pénurie est 2,8 fois le taux de base : en 2025, environ une
+sur quatre contre une sur onze au hasard. Le gain est stable d'une année à l'autre.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\linewidth]{figures/performance.pdf}
+\caption{Gain sur les 30 substances désignées chaque mois (1 = hasard), par année de test. Positifs : 812, 461, 278 et 258.}
+\end{figure}
+
+Le modèle dépasse nettement l'historique seul en 2022 et 2023 ; en 2024 et 2025 les deux font jeu égal, ce qui
+indique où chercher le gain suivant : des variables qui décrivent la \emph{cause} d'une rupture plutôt que sa
+répétition. C'est l'objet des nouvelles sources (gravité et cause des déclarations, ventes par présentation). Une première piste, à
+confirmer sur la cible définitive : en prenant pour cible la \emph{rupture avérée} (data.ansm, 2023 et 2024), l'AUC
+monte à 0,76--0,78 et le gain à environ 4 fois le hasard.
+
+\subsection{Ce qui rend une substance vulnérable : la taille du marché et l'âge en tête}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.80\linewidth]{figures/variables.pdf}
+\caption{Les 12 variables les plus liées à une nouvelle pénurie, une à une (entraînement et validation).}
+\end{figure}
+Les substances les plus exposées sont celles qui ont beaucoup de médicaments, de présentations et de laboratoires,
+une forte consommation, et qui sont anciennes : plus une substance a de médicaments, plus elle a d'occasions de
+rupture. Le prix va dans le sens de la littérature : une substance dont le prix baisse, ou moins chère que sa classe,
+est plus exposée. Ces variables sont reprises dans le dashboard (vue \emph{Facteurs de risque}).
+
+\subsection{Des signaux extérieurs testés, et écartés}
+Nous avons mesuré, avec le même protocole, ce qu'apporteraient les lieux de production des principes actifs (base des
+certificats de l'EDQM : 56\,\% des fabricants en Inde ou en Chine), les importations de principes actifs (Eurostat),
+les épidémies (réseau Sentinelles), les pénuries aux États-Unis et les sorties de laboratoires. Aucun n'améliore la
+prédiction : le dataset reste centré sur les sources françaises, où se trouve le signal.
+
+\subsection{Question 2, diffusion : le risque se transmet aux vrais substituts}
+Au niveau des classes thérapeutiques larges (ATC4), on ne voyait rien. Au niveau des \emph{groupes génériques}, qui
+réunissent les médicaments réellement substituables, l'effet apparaît. Quand un médicament entre en pénurie, un
+substitut calme du même groupe a davantage de chances d'entrer à son tour en pénurie dans les 3 mois que le même
+substitut à un mois témoin de la même période :
+\begin{table}[H]\small\centering
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Source des événements} & \textbf{Événements} & \textbf{Risque du substitut} & \textbf{Écart (IC 95\,\%)} \\
+\midrule
+data.ansm, toutes déclarations (2021-2024) & 4\,744 & 7,8\,\% contre 6,7\,\% & $+1{,}1$ point [0,7 ; 1,6] \\
+data.ansm, ruptures avérées & 2\,208 & 3,9\,\% contre 3,0\,\% & $+0{,}8$ point [0,4 ; 1,2] \\
+Signalements annuels (2022-2025) & 6\,264 & 9,0\,\% contre 7,9\,\% & $+1{,}1$ point [0,6 ; 1,5] \\
+\bottomrule
+\end{tabular}
+\caption{Étude d'événements appariée (\var{analyse/diffusion.py}) : risque relatif de $+13$ à $+28$\,\%.}
+\end{table}
+L'effet est identique quand on ne garde que les substituts d'un \emph{autre} laboratoire : ce n'est pas un même
+industriel qui déclare plusieurs produits à la fois. Les ventes mensuelles par présentation (Medic'AM) ne montrent
+pas, elles, de report d'achats vers les substituts ($-0{,}3$\,\%, intervalle $\pm 1$\,\%) : la prochaine étape est de
+distinguer les deux mécanismes possibles, report de la demande ou cause commune en amont (même matière première).
+
+\subsection{Question 3, gravité : la donnée est prête}
+Les 12\,465 déclarations de data.ansm (2021-2024) disent si la pénurie est une rupture avérée (35\,\%) ou un simple
+risque, et pourquoi (production, demande, matière première, qualité...). Elles décrivent les mêmes médicaments que les
+signalements, à quelques semaines près : les relier par médicament donne la cible de gravité.
+
+\subsection{Complément : la Norvège et la Suède déclarent en premier}
+Sur 596 entrées en pénurie en France, la Norvège avait déclaré la même substance avant la France dans 140 cas contre
+99 après ($p = 0{,}005$), et la Suède dans 158 cas contre 128 ; le délai médian est d'environ un mois.
+
+\section{Le dashboard}
+L'application Dash (livrable 2) se lance en trois commandes et ne lit que 4\,Mo de tables résumées. Quatre vues sont
+consacrées à la question principale : \emph{Prévisibilité} (persistance, nouvelles pénuries, déséquilibre des classes,
+saisonnalité), \emph{Facteurs de risque} (taux de positifs par classe d'une variable, classement de 35 variables),
+\emph{Signaux européens} et \emph{Trajectoire d'une substance}. Sept vues décrivent le dataset : carte de l'Europe,
+séries temporelles, classes thérapeutiques, durées et causes, pays comparés, fiche substance, panel et qualité. Une
+présentation HTML en fait la visite guidée.
+
+\section{La suite}
+\begin{enumerate}[itemsep=2pt]
+\item \textbf{Construire la cible de gravité} (rupture avérée), reliée aux signalements par médicament avec une tolérance
+  de 90 jours, puisque les deux sources décrivent les mêmes déclarations à des dates voisines.
+\item \textbf{Approfondir la diffusion} (délai, taille du groupe, part de marché du médicament en pénurie) et en faire
+  une vue du dashboard.
+\item \textbf{Finaliser les modèles} (sélection sur les années anciennes, évaluation sur les plus récentes, précision et
+  rappel parmi les substances désignées), puis mettre le dashboard à jour et rédiger le rapport final.
+\end{enumerate}

@@ -17,19 +17,26 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 warnings.filterwarnings("ignore")
+# Usage : python analyse/comparaison_modeles.py <panel.parquet> [pub|vraies_dates]   (défaut : pub)
 PANEL, K = sys.argv[1], 12
+MARQUE = "" if (sys.argv[2:3] == ["vraies_dates"]) else "_pub"
 
 t = pd.read_parquet(PANEL)
-t = t[(t[f"calme_{K}m"] == 1) & t["jeu"].isin(["entrainement", "validation", "test"])].copy()
-y = f"cible_nouvelle_{K}m"
-for entree, sortie in [("conso_6m_pub", "conso"), ("sig_annee_pub", "sig"), ("sig_cumul_pub", "sig_cumul")]:
+t = t[(t[f"calme{MARQUE}_{K}m"] == 1) & t["jeu"].isin(["entrainement", "validation", "test"])].copy()
+y = f"cible_nouvelle{MARQUE}_{K}m"
+for entree, sortie in [("conso_6m_pub", "conso"), ("sig_annee_pub", "sig"), ("sig_cumul_pub", "sig_cumul"),
+                       ("mkt_nb_specialites", "m_specialites"), ("mkt_nb_presentations", "m_presentations"),
+                       ("mkt_nb_titulaires", "m_titulaires"), ("mkt_nb_generiques", "m_generiques"),
+                       ("taille_classe", "classe_taille")]:
     t[sortie] = np.log1p(t[entree].astype("float64"))
 t["tendance"] = np.log(t["conso_tendance_6m"].astype("float64"))
 t["saison"] = np.log(t["conso_saison_cible"].astype("float64"))
 europe = ["it_affichee_3m", "it_couvert", "se_nouvelle_3m", "cz_nouvelle_3m", "sk_nouvelle_3m"]
-for c in europe + ["fr_affichee_3m", "fr_autres_classe_3m", "ue_critique", "mois_num"]:
+for c in europe + ["fr_affichee_3m", "fr_autres_classe_3m", "fr_part_classe_3m", "mkt_part_injectable", "mkt_connu", "mois_num"]:
     t[c] = t[c].astype("float64")
-base = ["conso", "tendance", "saison", "ue_critique", "sig", "sig_cumul", "fr_affichee_3m"]
+# `ue_critique` est écartée : elle vaut 0 pendant tout l'entraînement (liste de l'UE publiée en 12/2023).
+base = ["conso", "tendance", "saison", "sig", "sig_cumul", "fr_affichee_3m"]
+marche = ["m_specialites", "m_presentations", "m_titulaires", "m_generiques", "mkt_part_injectable", "mkt_connu"]
 tr, va, te = (t[t["jeu"] == j] for j in ["entrainement", "validation", "test"])
 trva = pd.concat([tr, va])
 
@@ -68,7 +75,8 @@ print(f"test 2025 : {len(te)} lignes, {int(te[y].sum())} positives, taux {te[y].
 # référence : persistance (historique de signalements seul)
 for nom, s in [("Baseline: cumulative past reports", te["sig_cumul"].values)]:
     resultats.append((nom, "-", roc_auc_score(te[y], s), average_precision_score(te[y], s), boot_ci(te, s)))
-for nom_feat, feats in [("base", base), ("base+europe", base + europe)]:
+for nom_feat, feats in [("base", base), ("base+marché", base + marche), ("base+europe", base + europe),
+                        ("base+marché+europe", base + marche + europe)]:
     for nom, grille in GRILLES.items():
         best, best_auc = None, -1
         for f in grille:

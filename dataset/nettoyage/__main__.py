@@ -13,7 +13,7 @@ import argparse
 
 from collecte import verification
 
-from . import (ansm, ansm_episodes, ansm_fiches, ansm_signalements, bdpm, bdpm_historique, controles, couverture,
+from . import (ansm, ansm_declarations, ansm_episodes, ansm_fiches, ansm_signalements, bdpm, bdpm_historique, controles, couverture,
                europe, evenements, france_mensuel, medicam, open_medic, panel, produits, ue_liste_critique)
 
 # L'ordre compte : une étape peut lire les tables produites par les précédentes.
@@ -28,6 +28,7 @@ ETAPES = {
     "ansm_fiches": ansm_fiches.construire,
     "ansm_episodes": ansm_episodes.construire,
     "ansm_signalements": ansm_signalements.construire,
+    "ansm_declarations": ansm_declarations.construire,  # data.ansm : gravité et causes (05/2021 → 12/2024)
     "europe": europe.construire,
     "evenements": evenements.construire,
     "couverture": couverture.construire,

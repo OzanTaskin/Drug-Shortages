@@ -1,0 +1,113 @@
+{
+ "auc_moyenne": 0.732,
+ "gain_modele": 2.8,
+ "gain_historique": 2.44,
+ "taux_2025": 0.089,
+ "positifs": [
+  812,
+  461,
+  278,
+  258
+ ],
+ "par_annee": [
+  {
+   "annee": 2022,
+   "positifs": 812,
+   "taux": 0.149,
+   "auc": 0.728,
+   "pr_auc": 0.341,
+   "gain_modele": 3.137,
+   "gain_historique": 2.073
+  },
+  {
+   "annee": 2023,
+   "positifs": 461,
+   "taux": 0.134,
+   "auc": 0.739,
+   "pr_auc": 0.303,
+   "gain_modele": 2.755,
+   "gain_historique": 2.094
+  },
+  {
+   "annee": 2024,
+   "positifs": 278,
+   "taux": 0.097,
+   "auc": 0.712,
+   "pr_auc": 0.253,
+   "gain_modele": 2.566,
+   "gain_historique": 2.796
+  },
+  {
+   "annee": 2025,
+   "positifs": 258,
+   "taux": 0.089,
+   "auc": 0.749,
+   "pr_auc": 0.222,
+   "gain_modele": 2.757,
+   "gain_historique": 2.799
+  }
+ ],
+ "variables": 33,
+ "top": [
+  {
+   "col": "mkt_nb_specialites",
+   "auc": 0.729,
+   "hausse": true
+  },
+  {
+   "col": "mkt_nb_presentations",
+   "auc": 0.729,
+   "hausse": true
+  },
+  {
+   "col": "mkt_nb_titulaires",
+   "auc": 0.701,
+   "hausse": true
+  },
+  {
+   "col": "conso_6m_pub",
+   "auc": 0.676,
+   "hausse": true
+  },
+  {
+   "col": "mkt_nb_generiques",
+   "auc": 0.666,
+   "hausse": true
+  },
+  {
+   "col": "age_substance_ans",
+   "auc": 0.651,
+   "hausse": true
+  },
+  {
+   "col": "sig_cumul_pub",
+   "auc": 0.59,
+   "hausse": true
+  },
+  {
+   "col": "sig_mois_depuis_pub",
+   "auc": 0.586,
+   "hausse": false
+  },
+  {
+   "col": "mkt_hhi_titulaires",
+   "auc": 0.581,
+   "hausse": false
+  },
+  {
+   "col": "prix_tendance_pub",
+   "auc": 0.567,
+   "hausse": false
+  },
+  {
+   "col": "prix_rel_classe",
+   "auc": 0.544,
+   "hausse": false
+  },
+  {
+   "col": "fr_nb_episodes_publies",
+   "auc": 0.524,
+   "hausse": true
+  }
+ ]
+}

@@ -1,0 +1,4 @@
+build/*
+!build/Synthese-DALAS.pdf
+.vscode/
+.DS_Store

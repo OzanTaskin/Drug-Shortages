@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pandas as pd
@@ -19,6 +20,8 @@ import plotly.graph_objects as go
 from dash import Dash, Input, Output, dash_table, dcc, html
 from scipy.cluster.hierarchy import leaves_list, linkage
 from scipy.spatial.distance import squareform
+
+import prediction
 
 DONNEES = Path(__file__).resolve().parent / "donnees"
 
@@ -58,7 +61,7 @@ ATC1 = {"A": "Digestif et métabolisme", "B": "Sang", "C": "Cardio-vasculaire", 
         "M": "Muscles et squelette", "N": "Système nerveux", "P": "Antiparasitaires", "R": "Respiratoire",
         "S": "Organes sensoriels", "V": "Divers"}
 CAUSES = ["Production / qualité", "Demande en hausse", "Distribution / capacité", "Arrêt / raison commerciale",
-          "Réglementaire", "Autre", "Non renseignée"]
+          "Réglementaire / sécurité", "Autre", "Non renseignée"]
 COULEUR_CAUSE = dict(zip(CAUSES, ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#898781", "#d6d5cf"]))
 JEUX = {"entrainement": ("Entraînement", "rgba(42,120,214,0.07)"), "validation": ("Validation", "rgba(235,104,52,0.09)"),
         "test": ("Test", "rgba(27,175,122,0.10)"), "ecart": ("Écart", "rgba(137,135,129,0.10)")}
@@ -357,7 +360,16 @@ def vue_panel() -> html.Div:
 
 
 app = Dash(__name__, title="Pénuries de médicaments — DALAS", suppress_callback_exceptions=True)
-ONGLETS = [("europe", "Carte de l'Europe", vue_europe), ("temps", "Dans le temps", vue_temps),
+# Vues centrées sur la question principale (prédire les pénuries) : voir prediction.py
+VUES_PREDICTION = prediction.construire(app, SimpleNamespace(
+    DONNEES=DONNEES, SUB=SUB, SERIE=SERIE, JEUX=JEUX, COULEUR=COULEUR, NOMS=NOMS, PAYS=PAYS, BLEUS=BLEUS, MUET=MUET,
+    ENCRE2=ENCRE2, fmt=fmt, filtre=filtre, carte=carte, graphe=graphe, mise_en_page=mise_en_page,
+    bandes_jeux=lambda fig: bandes_jeux(fig)))
+ONGLETS = [("previsibilite", "Prévisibilité", VUES_PREDICTION["previsibilite"]),
+           ("facteurs", "Facteurs de risque", VUES_PREDICTION["facteurs"]),
+           ("signaux", "Signaux européens", VUES_PREDICTION["signaux"]),
+           ("trajectoire", "Trajectoire d'une substance", VUES_PREDICTION["trajectoire"]),
+           ("europe", "Carte de l'Europe", vue_europe), ("temps", "Dans le temps", vue_temps),
            ("classes", "Classes thérapeutiques", vue_classes), ("durees", "Durées et causes", vue_durees),
            ("pays", "Pays comparés", vue_pays), ("substance", "Fiche substance", vue_substance),
            ("panel", "Panel et qualité", vue_panel)]
@@ -369,7 +381,7 @@ app.layout = html.Div([
     ]),
     html.Div([html.Div([html.Div(v if isinstance(v, str) else fmt(v), className="valeur"),
                         html.Div(l, className="libelle")], className="tuile") for v, l in TUILES], className="tuiles"),
-    dcc.Tabs(id="onglets", value="europe", className="onglets", children=[
+    dcc.Tabs(id="onglets", value="previsibilite", className="onglets", children=[
         dcc.Tab(label=lib, value=v, className="onglet", selected_className="onglet--actif", children=f())
         for v, lib, f in ONGLETS]),
     html.Footer("Ozan Taskin et Rahim Belkacemi — Master 1, Sorbonne Université, cours DALAS. Sources : ANSM, AIFA, "

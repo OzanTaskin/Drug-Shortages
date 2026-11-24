@@ -1,0 +1,536 @@
+[
+ {
+  "colonne": "atc5",
+  "role": "cle",
+  "famille": "clé",
+  "questions": [],
+  "description": "substance active (code ATC niveau 5)"
+ },
+ {
+  "colonne": "mois",
+  "role": "cle",
+  "famille": "clé",
+  "questions": [],
+  "description": "mois t (premier jour du mois)"
+ },
+ {
+  "colonne": "annee",
+  "role": "variable",
+  "famille": "calendrier",
+  "questions": [
+   "P"
+  ],
+  "description": "année de t"
+ },
+ {
+  "colonne": "mois_num",
+  "role": "variable",
+  "famille": "calendrier",
+  "questions": [
+   "P"
+  ],
+  "description": "mois de l'année de t (1 à 12)"
+ },
+ {
+  "colonne": "semestre",
+  "role": "decoupage",
+  "famille": "découpage",
+  "questions": [],
+  "description": "bloc de 6 mois, pour la validation glissante"
+ },
+ {
+  "colonne": "jeu",
+  "role": "decoupage",
+  "famille": "découpage",
+  "questions": [],
+  "description": "entraînement, validation, test ou écart"
+ },
+ {
+  "colonne": "cible",
+  "role": "cible",
+  "famille": "cible",
+  "questions": [
+   "P"
+  ],
+  "description": "au moins un signalement ANSM entre t+1 et t+3 (version facile)"
+ },
+ {
+  "colonne": "calme_6m",
+  "role": "population",
+  "famille": "cible",
+  "questions": [
+   "P"
+  ],
+  "description": "aucun signalement de t-5 à t (dates réelles, inconnues à t)"
+ },
+ {
+  "colonne": "cible_nouvelle_6m",
+  "role": "cible",
+  "famille": "cible",
+  "questions": [
+   "P"
+  ],
+  "description": "cible sur les lignes calme_6m"
+ },
+ {
+  "colonne": "calme_12m",
+  "role": "population",
+  "famille": "cible",
+  "questions": [
+   "P"
+  ],
+  "description": "aucun signalement de t-11 à t (dates réelles, inconnues à t)"
+ },
+ {
+  "colonne": "cible_nouvelle_12m",
+  "role": "cible",
+  "famille": "cible",
+  "questions": [
+   "P"
+  ],
+  "description": "cible sur les lignes calme_12m"
+ },
+ {
+  "colonne": "calme_pub_6m",
+  "role": "population",
+  "famille": "cible",
+  "questions": [
+   "P"
+  ],
+  "description": "ni affichée 6 mois, ni signalée l'année publiée (connu à t)"
+ },
+ {
+  "colonne": "cible_nouvelle_pub_6m",
+  "role": "cible",
+  "famille": "cible",
+  "questions": [
+   "P"
+  ],
+  "description": "cible sur les lignes calme_pub_6m"
+ },
+ {
+  "colonne": "calme_pub_12m",
+  "role": "population",
+  "famille": "cible",
+  "questions": [
+   "P"
+  ],
+  "description": "ni affichée 12 mois, ni signalée l'année publiée (connu à t)"
+ },
+ {
+  "colonne": "cible_nouvelle_pub_12m",
+  "role": "cible",
+  "famille": "cible",
+  "questions": [
+   "P"
+  ],
+  "description": "CIBLE PRINCIPALE : cible sur les lignes calme_pub_12m"
+ },
+ {
+  "colonne": "fr_affichee_3m",
+  "role": "variable",
+  "famille": "page ANSM",
+  "questions": [
+   "P"
+  ],
+  "description": "affichée sur la page ANSM de t-2 à t"
+ },
+ {
+  "colonne": "fr_affichee_6m",
+  "role": "variable",
+  "famille": "page ANSM",
+  "questions": [
+   "P"
+  ],
+  "description": "affichée sur la page ANSM de t-5 à t"
+ },
+ {
+  "colonne": "fr_affichee_12m",
+  "role": "variable",
+  "famille": "page ANSM",
+  "questions": [
+   "P"
+  ],
+  "description": "affichée sur la page ANSM de t-11 à t"
+ },
+ {
+  "colonne": "fr_nb_mois_affichee_12m",
+  "role": "variable",
+  "famille": "page ANSM",
+  "questions": [
+   "P"
+  ],
+  "description": "nombre de mois affichée sur la page ANSM, de t-11 à t"
+ },
+ {
+  "colonne": "fr_nb_mois_affichee_24m",
+  "role": "variable",
+  "famille": "page ANSM",
+  "questions": [
+   "P"
+  ],
+  "description": "nombre de mois affichée sur la page ANSM, de t-23 à t"
+ },
+ {
+  "colonne": "fr_nb_episodes_12m",
+  "role": "variable",
+  "famille": "page ANSM",
+  "questions": [
+   "P"
+  ],
+  "description": "épisodes publiés sur la page ANSM de t-11 à t"
+ },
+ {
+  "colonne": "fr_nb_episodes_24m",
+  "role": "variable",
+  "famille": "page ANSM",
+  "questions": [
+   "P"
+  ],
+  "description": "épisodes publiés sur la page ANSM de t-23 à t"
+ },
+ {
+  "colonne": "fr_autres_classe_3m",
+  "role": "variable",
+  "famille": "diffusion",
+  "questions": [
+   "D"
+  ],
+  "description": "autres substances de la classe ATC4 affichées (t-2 à t)"
+ },
+ {
+  "colonne": "fr_part_classe_3m",
+  "role": "variable",
+  "famille": "diffusion",
+  "questions": [
+   "D"
+  ],
+  "description": "part des autres substances de la classe ATC4 affichées"
+ },
+ {
+  "colonne": "taille_classe",
+  "role": "variable",
+  "famille": "diffusion",
+  "questions": [
+   "D",
+   "P"
+  ],
+  "description": "nombre de substances de la classe ATC4"
+ },
+ {
+  "colonne": "fr_age_photo_j",
+  "role": "variable",
+  "famille": "qualité de l'archive",
+  "questions": [
+   "P"
+  ],
+  "description": "jours depuis la dernière photo de la page ANSM"
+ },
+ {
+  "colonne": "it_couvert",
+  "role": "couverture",
+  "famille": "Europe",
+  "questions": [
+   "E"
+  ],
+  "description": "1 si la liste italienne est observée à t"
+ },
+ {
+  "colonne": "it_affichee_3m",
+  "role": "variable",
+  "famille": "Europe",
+  "questions": [
+   "E"
+  ],
+  "description": "en pénurie en Italie de t-2 à t (0 hors couverture)"
+ },
+ {
+  "colonne": "it_age_photo_j",
+  "role": "variable",
+  "famille": "Europe",
+  "questions": [
+   "E"
+  ],
+  "description": "jours depuis la dernière photo de la liste italienne"
+ },
+ {
+  "colonne": "no_couvert",
+  "role": "couverture",
+  "famille": "Europe",
+  "questions": [
+   "E"
+  ],
+  "description": "1 si le registre norvégien est observé à t"
+ },
+ {
+  "colonne": "no_nouvelle_3m",
+  "role": "variable",
+  "famille": "Europe",
+  "questions": [
+   "E"
+  ],
+  "description": "nouvelle déclaration en Norvège de t-2 à t (0 hors couverture)"
+ },
+ {
+  "colonne": "se_nouvelle_3m",
+  "role": "variable",
+  "famille": "Europe",
+  "questions": [
+   "E"
+  ],
+  "description": "nouvelle déclaration en Suède de t-2 à t"
+ },
+ {
+  "colonne": "cz_nouvelle_3m",
+  "role": "variable",
+  "famille": "Europe",
+  "questions": [
+   "E"
+  ],
+  "description": "nouvelle déclaration en Tchéquie de t-2 à t"
+ },
+ {
+  "colonne": "sk_nouvelle_3m",
+  "role": "variable",
+  "famille": "Europe",
+  "questions": [
+   "E"
+  ],
+  "description": "nouvelle déclaration en Slovaquie de t-2 à t"
+ },
+ {
+  "colonne": "sig_annee_pub",
+  "role": "variable",
+  "famille": "historique ANSM",
+  "questions": [
+   "P"
+  ],
+  "description": "signalements de la dernière année publiée"
+ },
+ {
+  "colonne": "sig_cumul_pub",
+  "role": "variable",
+  "famille": "historique ANSM",
+  "questions": [
+   "P"
+  ],
+  "description": "signalements cumulés jusqu'à la dernière année publiée"
+ },
+ {
+  "colonne": "sig_mois_depuis_pub",
+  "role": "variable",
+  "famille": "historique ANSM",
+  "questions": [
+   "P"
+  ],
+  "description": "mois depuis le dernier signalement publié (99 = aucun)"
+ },
+ {
+  "colonne": "fr_mois_depuis_affichage",
+  "role": "variable",
+  "famille": "historique ANSM",
+  "questions": [
+   "P"
+  ],
+  "description": "mois depuis le dernier affichage (99 = jamais)"
+ },
+ {
+  "colonne": "fr_nb_episodes_publies",
+  "role": "variable",
+  "famille": "historique ANSM",
+  "questions": [
+   "P"
+  ],
+  "description": "épisodes publiés sur la page ANSM depuis 2015"
+ },
+ {
+  "colonne": "conso_6m_pub",
+  "role": "variable",
+  "famille": "demande",
+  "questions": [
+   "P"
+  ],
+  "description": "boîtes remboursées sur le dernier semestre publié"
+ },
+ {
+  "colonne": "conso_tendance_6m",
+  "role": "variable",
+  "famille": "demande",
+  "questions": [
+   "P"
+  ],
+  "description": "ce semestre / le même un an avant (lissé)"
+ },
+ {
+  "colonne": "conso_saison_cible",
+  "role": "variable",
+  "famille": "demande",
+  "questions": [
+   "P"
+  ],
+  "description": "poids saisonnier de la fenêtre de la cible (lissé)"
+ },
+ {
+  "colonne": "mkt_nb_specialites",
+  "role": "variable",
+  "famille": "marché",
+  "questions": [
+   "P"
+  ],
+  "description": "médicaments commercialisés de la substance"
+ },
+ {
+  "colonne": "mkt_nb_presentations",
+  "role": "variable",
+  "famille": "marché",
+  "questions": [
+   "P"
+  ],
+  "description": "présentations commercialisées"
+ },
+ {
+  "colonne": "mkt_nb_titulaires",
+  "role": "variable",
+  "famille": "marché",
+  "questions": [
+   "P"
+  ],
+  "description": "laboratoires titulaires"
+ },
+ {
+  "colonne": "mkt_nb_generiques",
+  "role": "variable",
+  "famille": "marché",
+  "questions": [
+   "P",
+   "D"
+  ],
+  "description": "génériques"
+ },
+ {
+  "colonne": "mkt_part_injectable",
+  "role": "variable",
+  "famille": "marché",
+  "questions": [
+   "P"
+  ],
+  "description": "part des médicaments injectables"
+ },
+ {
+  "colonne": "mkt_part_orale_solide",
+  "role": "variable",
+  "famille": "marché",
+  "questions": [
+   "P"
+  ],
+  "description": "part des comprimés, gélules et capsules par voie orale"
+ },
+ {
+  "colonne": "mkt_part_ophtalmique",
+  "role": "variable",
+  "famille": "marché",
+  "questions": [
+   "P"
+  ],
+  "description": "part des médicaments par voie ophtalmique"
+ },
+ {
+  "colonne": "mkt_part_cutanee",
+  "role": "variable",
+  "famille": "marché",
+  "questions": [
+   "P"
+  ],
+  "description": "part des médicaments par voie cutanée ou transdermique"
+ },
+ {
+  "colonne": "mkt_part_inhalee",
+  "role": "variable",
+  "famille": "marché",
+  "questions": [
+   "P"
+  ],
+  "description": "part des médicaments par voie inhalée ou nasale"
+ },
+ {
+  "colonne": "mkt_hhi_titulaires",
+  "role": "variable",
+  "famille": "marché",
+  "questions": [
+   "P"
+  ],
+  "description": "concentration entre titulaires (1 = un seul)"
+ },
+ {
+  "colonne": "mkt_connu",
+  "role": "variable",
+  "famille": "marché",
+  "questions": [
+   "P"
+  ],
+  "description": "1 si un médicament de la substance est rattaché à son ATC5"
+ },
+ {
+  "colonne": "age_substance_ans",
+  "role": "variable",
+  "famille": "âge",
+  "questions": [
+   "P"
+  ],
+  "description": "années depuis la première AMM connue de la substance"
+ },
+ {
+  "colonne": "prix_boite_pub",
+  "role": "variable",
+  "famille": "prix",
+  "questions": [
+   "P"
+  ],
+  "description": "prix de base moyen d'une boîte, dernier semestre publié (0 si inconnu)"
+ },
+ {
+  "colonne": "prix_tendance_pub",
+  "role": "variable",
+  "famille": "prix",
+  "questions": [
+   "P"
+  ],
+  "description": "évolution du prix sur un an"
+ },
+ {
+  "colonne": "prix_connu",
+  "role": "couverture",
+  "famille": "prix",
+  "questions": [
+   "P"
+  ],
+  "description": "1 si des boîtes sont vendues sur le semestre publié (sinon prix inconnu)"
+ },
+ {
+  "colonne": "prix_rang",
+  "role": "variable",
+  "famille": "prix",
+  "questions": [
+   "P"
+  ],
+  "description": "rang du prix parmi les prix connus au mois t (0 si inconnu)"
+ },
+ {
+  "colonne": "prix_rel_classe",
+  "role": "variable",
+  "famille": "prix",
+  "questions": [
+   "P"
+  ],
+  "description": "log du prix moins la médiane de sa classe ATC3 (0 si inconnu)"
+ },
+ {
+  "colonne": "ue_critique",
+  "role": "variable",
+  "famille": "criticité",
+  "questions": [
+   "P"
+  ],
+  "description": "inscrite à la liste critique de l'UE à t (0 pendant l'entraînement)"
+ }
+]

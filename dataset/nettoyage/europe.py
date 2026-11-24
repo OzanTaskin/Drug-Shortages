@@ -274,7 +274,9 @@ def episodes_tcheques():
     import json
 
     dossier = RAW / "sukl"
-    jour = max(d.name for d in dossier.iterdir() if d.is_dir())
+    # Dernière photo datée (AAAA-MM-JJ). D'autres dossiers (historique_avant_2018, collecté le 24/11/2026 et pas encore
+    # intégré) ne sont pas des photos : un max() sur tous les noms les choisirait à tort.
+    jour = max(d.name for d in dossier.iterdir() if d.is_dir() and re.fullmatch(r"\d{4}-\d{2}-\d{2}", d.name))
     declarations = pd.DataFrame([d for chemin in sorted((dossier / jour).glob("*.json"))
                                  for d in json.loads(chemin.read_bytes())["data"]]).drop_duplicates("id")
     declarations = pd.DataFrame({

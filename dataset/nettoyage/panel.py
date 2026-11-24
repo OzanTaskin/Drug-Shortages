@@ -56,6 +56,18 @@ Variables ajoutées le 23/11/2026 (voir DICTIONNAIRE.md) :
 - fraîcheur de l'archive : `fr_age_photo_j`, `it_age_photo_j` (jours depuis la dernière photo connue à la fin du mois) ;
 - `semestre` : bloc de 6 mois, pour une validation glissante (voir analyse/decoupage.py).
 
+Variables ajoutées le 24/11/2026 (travaux de référence : âge du médicament, prix bas, forme, récurrence) :
+- historique de la page ANSM sur 12 et 24 mois : `fr_nb_mois_affichee_*` (mois affichée) et `fr_nb_episodes_*`
+  (épisodes publiés), lus sur la page depuis 2015 avec la même règle de publication ;
+- formes du marché (`mkt_part_orale_solide`, `mkt_part_ophtalmique`, `mkt_part_cutanee`, `mkt_part_inhalee`), lues
+  dans la BDPM historisée comme `mkt_part_injectable` ;
+- `age_substance_ans` : années depuis la première AMM connue (BDPM du jour : les médicaments retirés avant 2026
+  manquent, l'âge peut être sous-estimé) ;
+- prix relatif : `prix_rang` (rang parmi les substances au mois t) et `prix_rel_classe` (écart à la médiane de la
+  classe ATC3), calculés sur `prix_boite_pub`, donc sur le dernier semestre publié ; `prix_connu` = 0 quand la substance
+  n'a rien vendu sur ce semestre (prix inconnu : rang et écart valent alors 0).
+L'ordre et le rôle de chaque colonne sont fixés dans `schema_panel.py` (exporté dans data/final/schema_panel.json).
+
 Découpage `jeu` (temporel, avec trois mois d'écart car la cible regarde trois mois en avant) :
 entraînement t ≤ 09/2023, écart, validation 01/2024 à 09/2024, écart, test 01/2025 à 09/2025.
 Les lignes d'écart restent dans la table (jeu = "ecart") mais ne servent à aucun jeu.
@@ -66,7 +78,11 @@ from datetime import date
 import numpy as np
 import pandas as pd
 
+import json
+
 from .commun import CLEAN, RACINE, enregistrer
+from .medicam import PUBLICATION_MEDICAM
+from .schema_panel import SCHEMA
 
 FINAL = RACINE / "data" / "final"
 MOIS = pd.period_range("2019-01", "2025-12", freq="M")  # période couverte par les signalements
@@ -91,17 +107,7 @@ LISSAGE_SEMESTRE = 100
 LISSAGE_MOIS = 10
 
 
-ORDRE_COLONNES = [
-    "atc5", "mois", "annee", "mois_num", "semestre", "jeu",
-    "cible", "calme_6m", "cible_nouvelle_6m", "calme_12m", "cible_nouvelle_12m",
-    "calme_pub_6m", "cible_nouvelle_pub_6m", "calme_pub_12m", "cible_nouvelle_pub_12m",
-    "fr_affichee_3m", "fr_affichee_6m", "fr_affichee_12m", "fr_autres_classe_3m", "fr_part_classe_3m", "taille_classe",
-    "fr_age_photo_j", "it_couvert", "it_affichee_3m", "it_age_photo_j", "no_couvert", "no_nouvelle_3m",
-    "se_nouvelle_3m", "cz_nouvelle_3m", "sk_nouvelle_3m", "sig_annee_pub", "sig_cumul_pub",
-    "conso_6m_pub", "conso_tendance_6m", "conso_saison_cible",
-    "mkt_nb_specialites", "mkt_nb_presentations", "mkt_nb_titulaires", "mkt_nb_generiques", "mkt_part_injectable", "mkt_hhi_titulaires",
-    "mkt_connu", "prix_boite_pub", "prix_tendance_pub", "fr_mois_depuis_affichage", "fr_nb_episodes_publies",
-    "sig_mois_depuis_pub", "ue_critique"]
+ORDRE_COLONNES = list(SCHEMA)  # ordre et rôle des colonnes : schema_panel.py
 
 
 def lire(nom):
@@ -122,20 +128,44 @@ def presence_mensuelle(table, colonne_date, substances):
     return (croisement.reindex(index=substances, columns=MOIS, fill_value=0) > 0).to_numpy()
 
 
-def affichage_mensuel(episodes, substances):
-    """Matrice substances × mois : l'épisode figure sur la liste publiée pendant le mois.
+def affichage_mensuel(episodes, substances, mois_ref=MOIS):
+    """Matrice substances × mois (`mois_ref`) : l'épisode figure sur la liste publiée pendant le mois.
     De la `publication` jusqu'au mois de `fin_connue_le` compris (jusqu'à la fin si l'on n'a pas vu sa fin)."""
-    matrice = np.zeros((len(substances), len(MOIS)), dtype=bool)
+    matrice = np.zeros((len(substances), len(mois_ref)), dtype=bool)
     ligne = {s: i for i, s in enumerate(substances)}
     episodes = episodes.dropna(subset=["atc5", "publication"])
     def indice(dates):
-        return (dates.dt.year - MOIS[0].year) * 12 + dates.dt.month - MOIS[0].month
+        return (dates.dt.year - mois_ref[0].year) * 12 + dates.dt.month - mois_ref[0].month
     debut = indice(episodes["publication"]).clip(lower=0).to_numpy()
-    fin = indice(episodes["fin_connue_le"]).fillna(len(MOIS) - 1).astype(int).to_numpy()
+    fin = indice(episodes["fin_connue_le"]).fillna(len(mois_ref) - 1).astype(int).to_numpy()
     for atc5, a, b in zip(episodes["atc5"], debut, fin):
         if atc5 in ligne and b >= a:
-            matrice[ligne[atc5], a:min(b, len(MOIS) - 1) + 1] = True
+            matrice[ligne[atc5], a:min(b, len(mois_ref) - 1) + 1] = True
     return matrice
+
+
+DEBUT_PAGE = pd.Period("2015-01", "M")  # premières photos de la page ANSM (février 2015)
+FENETRES_PAGE = (12, 24)
+
+
+def variables_historique_page(evenements, substances, mois):
+    """Historique récent de la page ANSM, avec la règle de publication : nombre de mois où la substance est affichée,
+    et nombre d'épisodes publiés, sur les 12 et 24 derniers mois (t compris). Lu sur la page depuis 2015."""
+    fr = evenements[evenements["pays"] == "FR"]
+    longs = pd.period_range(DEBUT_PAGE, mois[-1], freq="M")
+    affichee = affichage_mensuel(fr, substances, longs).astype(int)
+    publies = fr.dropna(subset=["atc5", "publication"])
+    nouveaux = (pd.crosstab(publies["atc5"], publies["publication"].dt.to_period("M"))
+                .reindex(index=substances, columns=longs, fill_value=0).to_numpy())
+    colonnes = np.array([longs.get_loc(t) for t in mois])
+    def fenetre(matrice, k):
+        cumul = np.concatenate([np.zeros((matrice.shape[0], 1), dtype=int), np.cumsum(matrice, axis=1)], axis=1)
+        return cumul[:, colonnes + 1] - cumul[:, np.maximum(colonnes + 1 - k, 0)]
+    sortie = {}
+    for k in FENETRES_PAGE:
+        sortie[f"fr_nb_mois_affichee_{k}m"] = fenetre(affichee, k)
+        sortie[f"fr_nb_episodes_{k}m"] = fenetre(nouveaux, k)
+    return sortie
 
 
 def sur_k_mois(matrice, k):
@@ -193,6 +223,10 @@ def matrice_conso(mensuelle, substances, valeur="boites"):
     return np.clip(boites, 0, None), presentes, mois_c
 
 
+# Les dates officielles de mise en ligne de Medic'AM sont dans medicam.py ; `controler` vérifie que la règle de
+# `dernier_mois_publie` les respecte toutes.
+
+
 def dernier_mois_publie(t):
     """Dernier mois de consommation publié à la fin du mois t (semestres publiés fin août et fin février)."""
     if t.month >= 9:
@@ -244,8 +278,13 @@ def correspondance_cis_atc5():
 
 
 INJECTABLE = "intraveineuse|sous-cutan|intramusculaire|intrath|intradermique|péridur|intravitr|injectable"
+# Formes : voie (champ `voies` de la BDPM) et, pour l'oral solide, forme pharmaceutique.
+FORMES = {"mkt_part_orale_solide": ("orale", "comprimé|gélule|capsule|lyophilisat"),
+          "mkt_part_ophtalmique": ("ophtalmique", None),
+          "mkt_part_cutanee": ("(?<!sous-)cutanée|transdermique", None),
+          "mkt_part_inhalee": ("inhalée|nasale", None)}
 VARIABLES_MARCHE = ["mkt_nb_specialites", "mkt_nb_presentations", "mkt_nb_titulaires", "mkt_nb_generiques",
-                    "mkt_part_injectable", "mkt_hhi_titulaires", "mkt_connu"]
+                    "mkt_part_injectable", *FORMES, "mkt_hhi_titulaires", "mkt_connu"]
 
 
 def versions_valides(table, fin):
@@ -265,6 +304,11 @@ def variables_marche(substances, mois):
     generiques = lire("bdpm_generiques_historique")
     generiques = avec_atc(generiques[generiques["type_generique"] == "generique"])
     specialites["injectable"] = specialites["voies"].fillna("").str.contains(INJECTABLE, regex=True)
+    for nom, (voie, forme) in FORMES.items():
+        masque = specialites["voies"].fillna("").str.contains(voie, regex=True)
+        if forme:
+            masque &= specialites["forme"].fillna("").str.lower().str.contains(forme, regex=True)
+        specialites[nom] = masque
     ligne = {s: i for i, s in enumerate(substances)}
     sortie = {nom: np.zeros((len(substances), len(mois))) for nom in VARIABLES_MARCHE}
     for j, t in enumerate(mois):
@@ -279,12 +323,27 @@ def variables_marche(substances, mois):
         injectables = compte(sp[sp["injectable"]].groupby("atc5").size(), "")
         total = sortie["mkt_nb_specialites"][:, j]
         sortie["mkt_part_injectable"][:, j] = np.divide(injectables, total, out=np.zeros_like(total), where=total > 0)
+        for nom in FORMES:
+            nb = compte(sp[sp[nom]].groupby("atc5").size(), "")
+            sortie[nom][:, j] = np.divide(nb, total, out=np.zeros_like(total), where=total > 0)
         # Concentration (indice de Herfindahl) des médicaments entre titulaires : 1 = un seul titulaire.
         parts = sp.groupby(["atc5", "titulaires"]).size()
         parts = parts / parts.groupby(level=0).transform("sum")
         sortie["mkt_hhi_titulaires"][:, j] = compte((parts ** 2).groupby(level=0).sum(), "")
         sortie["mkt_connu"][:, j] = total > 0
     return sortie
+
+
+def age_substance(substances, mois):
+    """Années entre la fin du mois t et la première AMM connue de la substance (0 si aucune AMM n'est encore connue).
+    Dates d'AMM de la BDPM du jour (`produits`), rattachées par CIS comme pour le marché."""
+    produits = lire("produits").dropna(subset=["date_amm"])
+    premiere = produits.assign(atc5=produits["cis"].map(correspondance_cis_atc5())).dropna(subset=["atc5"]) \
+        .groupby("atc5")["date_amm"].min().reindex(substances)
+    fins = np.array([t.end_time.normalize().to_datetime64() for t in mois])
+    debut = premiere.to_numpy(dtype="datetime64[ns]")[:, None]
+    annees = (fins[None, :] - debut) / np.timedelta64(1, "D") / 365.25
+    return np.where(np.isnan(annees) | (annees < 0), 0, annees)
 
 
 def jours_depuis_derniere_photo(dates_photo, mois):
@@ -423,6 +482,9 @@ def construire():
     table["fr_mois_depuis_affichage"] = mois_depuis_vrai(fr_page)[lignes][:, DEBUT:T].ravel().astype("int16")
     table["fr_nb_episodes_publies"] = episodes_fr_publies(evenements, avec, mois).ravel().astype("int16")
     table["sig_mois_depuis_pub"] = mois_depuis_signalement_publie(signalements, avec, mois).ravel()
+    for nom, matrice in variables_historique_page(evenements, avec, mois).items():
+        table[nom] = matrice.ravel().astype("int16")
+    table["age_substance_ans"] = age_substance(avec, mois).ravel().round(2).astype("float32")
     table["semestre"] = pd.Categorical(table["mois"].dt.year.astype(str) + "S" + np.where(table["mois"].dt.month <= 6, "1", "2"))
 
     # Signalements des années déjà publiées (dernière année publiée, et cumul jusqu'à elle)
@@ -454,6 +516,16 @@ def construire():
     B, _, _ = matrice_conso(mensuelle, tout, "base_remboursement")
     for nom, matrice in variables_prix(B, C, mois_c, mois).items():
         table[nom] = matrice[lignes].ravel().round(4).astype("float32")
+    # Prix relatif (les médicaments les moins chers sont les plus exposés) : rang au mois t et écart à la classe ATC3.
+    # Prix inconnu quand la substance n'a rien vendu sur le semestre publié (prix_boite_pub = 0) : `prix_connu` = 0,
+    # et le rang et l'écart à la classe valent 0 (ils ne sont calculés que sur les prix connus).
+    connu = table["prix_boite_pub"] > 0
+    table["prix_connu"] = connu.astype("int8")
+    rang = table["prix_boite_pub"].where(connu).groupby(table["mois"]).rank(pct=True)
+    table["prix_rang"] = rang.fillna(0).astype("float32").round(4)
+    log_prix = np.log(table["prix_boite_pub"].where(connu).astype(float))
+    ecart = log_prix - log_prix.groupby([table["mois"], table["atc5"].str[:4]]).transform("median")
+    table["prix_rel_classe"] = ecart.fillna(0).round(4).astype("float32")
 
     # Criticité : substance inscrite à la liste critique de l'UE à la fin du mois t
     ue = lire("ue_liste_critique").drop_duplicates("atc5").set_index("atc5")["date_inscription"]
@@ -463,6 +535,9 @@ def construire():
     table = table[ORDRE_COLONNES].sort_values(["atc5", "mois"], ignore_index=True)
     FINAL.mkdir(parents=True, exist_ok=True)
     enregistrer(table, "panel_fr", dossier=FINAL)
+    (FINAL / "schema_panel.json").write_text(json.dumps(
+        [{"colonne": c, "role": r, "famille": f, "questions": q.split(), "description": d} for c, (r, f, q, d) in SCHEMA.items()],
+        indent=1, ensure_ascii=False))
     controler(table, avec, evenements, tout, C, presentes, mois_c)
     dossier = RACINE / "manifestes"
     dossier.mkdir(exist_ok=True)
@@ -570,6 +645,39 @@ def controler(table, avec, evenements, tout, C, presentes, mois_c):
     verifier(f"substances × mois avec un marché rattaché à l'ATC5 : {part_connue:.1%} (seuil 90 %)", part_connue >= 0.90,
              f"{part_connue:.1%}")
 
+    # Variables du 24/11/2026 : cohérence, recalcul indépendant et non-fuite.
+    verifier("schéma : colonnes du panel = schema_panel.py", list(table.columns) == list(SCHEMA), "écart")
+    verifier("historique de la page emboîté (12 ≤ 24 mois) et borné par la fenêtre",
+             ((table["fr_nb_mois_affichee_12m"] <= table["fr_nb_mois_affichee_24m"]) & (table["fr_nb_mois_affichee_12m"] <= 12)
+              & (table["fr_nb_mois_affichee_24m"] <= 24) & (table["fr_nb_episodes_12m"] <= table["fr_nb_episodes_24m"])).all(), "incohérent")
+    verifier("fr_nb_mois_affichee_12m > 0 exactement quand fr_affichee_12m = 1",
+             ((table["fr_nb_mois_affichee_12m"] > 0) == (table["fr_affichee_12m"] == 1)).all(), "écart")
+    fr = evenements[evenements["pays"] == "FR"].dropna(subset=["atc5", "publication"])
+    pub = fr.groupby("atc5")["publication"].apply(lambda d: d.dt.to_period("M").to_numpy())
+    echantillon = table.sample(1000, random_state=4)
+    attendu = [int(sum((t.to_period("M") - 11) <= p <= t.to_period("M") for p in pub.get(a, [])))
+               for a, t in zip(echantillon["atc5"], echantillon["mois"])]
+    verifier("fr_nb_episodes_12m = épisodes publiés de t-11 à t (recalcul)", list(echantillon["fr_nb_episodes_12m"]) == attendu, "écart")
+    t0 = pd.Period("2024-06", "M")
+    tronque = evenements[evenements["publication"] <= t0.end_time].copy()
+    tronque.loc[tronque["fin_connue_le"] > t0.end_time, "fin_connue_le"] = pd.NaT
+    complet, partiel = variables_historique_page(evenements, avec, [t0]), variables_historique_page(tronque, avec, [t0])
+    for nom in complet:
+        verifier(f"{nom} au mois {t0} ne lit rien de postérieur", np.array_equal(complet[nom], partiel[nom]), "valeur différente")
+    formes = list(FORMES) + ["mkt_part_injectable"]
+    verifier("parts de formes dans [0, 1]", table[formes].apply(lambda c: c.between(0, 1)).all().all(), "hors [0, 1]")
+    verifier("age_substance_ans dans [0, 100] et croissant dans le temps",
+             table["age_substance_ans"].between(0, 100).all()
+             and (table.groupby("atc5")["age_substance_ans"].diff().dropna() >= -1e-3).all(), "incohérent")
+    part_age = (table["age_substance_ans"] > 0).mean()
+    verifier(f"substances × mois avec une AMM connue : {part_age:.1%} (seuil 95 %)", part_age >= 0.95, f"{part_age:.1%}")
+    verifier("prix_connu = 1 exactement quand des boîtes sont vendues sur le semestre publié",
+             (table["prix_connu"] == (table["conso_6m_pub"] > 0)).all(), "écart")
+    connus = table["prix_connu"] == 1
+    verifier("prix_rang dans ]0, 1] si le prix est connu, 0 sinon ; prix_rel_classe fini, 0 si inconnu",
+             table.loc[connus, "prix_rang"].between(0, 1, inclusive="right").all() and (table.loc[~connus, "prix_rang"] == 0).all()
+             and np.isfinite(table["prix_rel_classe"]).all() and (table.loc[~connus, "prix_rel_classe"] == 0).all(), "incohérent")
+
     # Récence : recalcul indépendant sur un échantillon.
     sig_pub = lire("ansm_signalements").dropna(subset=["atc5"])
     echantillon = table.sample(1000, random_state=3)
@@ -597,6 +705,13 @@ def controler(table, avec, evenements, tout, C, presentes, mois_c):
         vrai, faux = variables_prix(Bm, C, mois_c, [t0]), variables_prix(abime_b, abime_c, mois_c, [t0])
         for nom in VARIABLES_PRIX:
             verifier(f"{nom} au mois {t0} ne lit rien après {fin}", np.allclose(vrai[nom], faux[nom]), "valeur modifiée")
+
+    # Règle de publication de Medic'AM confrontée aux dates officielles : le semestre lu à la fin du mois t doit être en
+    # ligne à cette date.
+    trop_tot = [str(t) for t in pd.period_range(PREMIER_T, MOIS[T - 1], freq="M")
+                if str(dernier_mois_publie(t)) in PUBLICATION_MEDICAM
+                and pd.Timestamp(PUBLICATION_MEDICAM[str(dernier_mois_publie(t))]) > t.end_time]
+    verifier("Medic'AM : chaque semestre lu est en ligne à la fin du mois t (dates officielles)", not trop_tot, f"{trop_tot}")
 
     # Consommation mensuelle : recalcul indépendant, puis test de non-fuite par perturbation.
     mensuelle = lire("consommation_mensuelle").set_index(["atc5", "mois"])["boites"]

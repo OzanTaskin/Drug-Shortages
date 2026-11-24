@@ -1,5 +1,0 @@
-# Versionnés : sources LaTeX et PDF compilé.
-build/*
-!build/Rapport-DALAS-Avancement.pdf
-.vscode/
-.DS_Store

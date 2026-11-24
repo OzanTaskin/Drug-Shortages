@@ -24,24 +24,36 @@ Les chiffres viennent de l'exécution du 22/10/2026 (`manifestes/niveau2_2026-10
 Depuis 2021, les pénuries de médicaments se multiplient en Europe. Les agences publient la liste des
 pénuries **en cours**, mais personne ne publie de prévision.
 
-- **Question principale (prévisibilité).** Peut-on anticiper les pénuries en France, et quels facteurs
-  rendent une substance vulnérable ? Formellement : pour une substance active (code ATC niveau 5) au mois
-  *t*, quelle est la probabilité qu'au moins un **signalement de rupture** soit déclaré à l'ANSM entre
-  *t*+1 et *t*+3 ? Facteurs envisagés : nombre de laboratoires et de génériques, forme, volume consommé,
-  criticité officielle (MITM, liste critique de l'UE), classe thérapeutique, saison, pénuries passées.
-- **Q1 (contagion entre substituts).** Le risque d'une substance augmente-t-il quand d'autres substances
-  de la même classe thérapeutique (ATC niveau 4) sont en pénurie ? Exemple attendu : amoxicilline →
-  amoxicilline/acide clavulanique.
-- **Q2 (pénuries importées).** Une pénurie de la même substance en Italie ou en Allemagne annonce-t-elle
-  une pénurie en France ? Quels pays signalent en premier ?
+**Questions figées le 24/11/2026**, après les études de faisabilité (section 6) :
+
+| | Question | Données | Colonnes du panel |
+|---|---|---|---|
+| **P, 1. principale** | Parmi les substances commercialisées en France sans pénurie récente, lesquelles entreront en pénurie dans les 3 mois ? Formellement : pour une substance (ATC5) calme au mois *t* (ni affichée sur la page ANSM depuis 12 mois, ni signalée l'année publiée), y aura-t-il au moins un signalement de rupture à l'ANSM entre *t*+1 et *t*+3 ? Les caractéristiques qui rendent une substance vulnérable se lisent dans ce modèle. | sources françaises | cible `cible_nouvelle_pub_12m` sur `calme_pub_12m == 1` ; variables de rôle `variable` et question `P` dans `schema_panel.json` |
+| **D, 2. diffusion** | Quand un médicament d'un groupe générique (ses vrais substituts) est en pénurie, le risque monte-t-il pour les autres médicaments du groupe, et leurs ventes augmentent-elles ? | signalements (CIS depuis 2022), `ansm_declarations` (CIS 2021-2024), ventes par présentation et par mois `consommation_cip_mensuelle` (Medic'AM), groupes génériques de la BDPM | `consommation_cip_mensuelle` ; au niveau substance : famille diffusion |
+| **G, 3. gravité** | Parmi les pénuries déclarées, lesquelles deviennent des ruptures avérées plutôt qu'un simple risque ? | `ansm_declarations` (classification et cause, 2021-2024), à relier aux signalements par médicament (tolérance de 90 jours) | cible à construire |
+| **E, complémentaire** | Pour une pénurie qui touche plusieurs pays, qui la déclare en premier, et avec quel délai la France suit-elle ? | registres européens (`shortage_events`) | famille Europe |
+
+Mesures de la question principale : AUC, PR-AUC, et **gain sur les 30 substances les mieux classées chaque mois**
+(taux de réussite parmi elles divisé par le taux de base), en validation glissante (test 2022, 2023, 2024, 2025 ;
+entraînement strictement antérieur, écart de 3 mois), comparées au hasard et à l'historique seul. La version
+facile (`cible`, toutes les substances) sert de repère avec la littérature.
 
 **Pourquoi la France est au centre.** C'est le seul pays dont nous avons l'univers complet des
 médicaments commercialisés (la BDPM), donc aussi ceux qui ne sont **jamais** en pénurie. Sans eux, un
 modèle ne verrait que des cas positifs. L'Italie et l'Allemagne ne publient que leurs listes de pénuries :
 elles servent de **signaux**, en colonnes du panel français.
 
-**Comment on teste Q1 et Q2.** On entraîne le modèle avec et sans les variables « cascade » ou « Europe »,
-sur le même jeu de test. Si la prédiction s'améliore, le signal existe.
+**Résultat de D (24/11/2026, `python -m analyse.diffusion`).** Étude d'événements appariée au grain du médicament :
+quand un médicament d'un groupe générique entre en pénurie, un substitut calme du groupe entre en pénurie dans les
+3 mois avec une probabilité plus haute que le même substitut à un mois témoin de la même période (±12 mois) :
++1,1 point (7,8 % contre 6,7 %, data.ansm), +0,8 point pour les ruptures avérées (3,9 % contre 3,0 %), +1,1 point avec
+les signalements annuels (9,0 % contre 7,9 %) ; intervalles à 95 % tous au-dessus de 0, et même effet en ne gardant que
+les substituts d'un autre laboratoire. Les ventes mensuelles des substituts ne bougent pas (−0,3 %, ±1 %) : Medic'AM,
+en date de remboursement, ne voit pas la rupture elle-même (les ventes du médicament en pénurie ne baissent pas non plus).
+
+**Comment on teste D et E.** D par une étude d'événements au niveau des groupes génériques (risque des autres
+médicaments du groupe après une pénurie, comparé à des mois témoins de la même période). E par l'ordre
+d'arrivée des pénuries d'une même substance entre pays, sur les seuls mois où chaque source est fiable.
 
 **Ce qu'on ne prétend pas faire** : prédire la date exacte d'une pénurie, prédire les pénuries des autres
 pays (leur univers de médicaments n'est pas disponible), expliquer les causes industrielles précises.
@@ -62,7 +74,35 @@ Toutes sont publiques et officielles, collectées par `python -m collecte` (05/1
 | **BDPM** (`bdpm/actuel/`, fichiers texte) | L'univers complet : 15 883 médicaments (CIS), 20 923 boîtes (CIP13), 32 439 lignes de composition, 10 737 lignes de groupes génériques, 7 710 médicaments MITM avec leur ATC, les pénuries en cours | Univers de prédiction, structure du marché, criticité |
 | **Open Medic** (`open_medic/`, CSV zippés) | Boîtes remboursées par an, 2019-2025 (environ 1,9 million de lignes par an), avec la classification ATC complète | La demande, et les codes ATC (l'export de l'OMS est payant) |
 
-### Europe : les signaux (Q2)
+### France : gravité et causes des déclarations (data.ansm, ajouté le 24/11/2026)
+
+| Source | Contenu | Rôle |
+|---|---|---|
+| **data.ansm** (`data_ansm/`, 4 classeurs transmis le 02/03/2026, page en ligne le 03/03/2026) | `historique-ruptures` : 12 465 déclarations du 04/05/2021 au 31/12/2024, avec code CIS, cause déclarée (12 libellés, 8 familles) et classification rupture / risque ; statistiques annuelles depuis 2014 ; patients traités par médicament | Cible de gravité (rupture avérée), causes, diffusion entre médicaments (CIS sur toute la période). Observable seulement depuis sa mise en ligne : jamais une variable avant 03/2026 |
+
+### Pistes examinées et écartées (24/11/2026)
+
+Chaque piste a été mesurée sur la question principale avec le même protocole (même forêt aléatoire avec et sans la
+source, validation glissante 2022-2025, intervalle à 95 % par rééchantillonnage des substances). Aucune n'améliore la
+prédiction ; les fichiers et scripts d'essai ont été retirés du dépôt (leurs lignes restent dans le manifeste brut,
+`collecte/verification.py`, `SOURCES_RETIREES`).
+
+| Piste | Source | Apport (ΔAUC) |
+|---|---|---|
+| Lieux de production des principes actifs (56 % des certificats en Inde ou en Chine) | EDQM, certificats CEP, et Wikidata pour les ATC | +0,000 [−0,003 ; +0,004] |
+| Retraits et suspensions de certificats | EDQM | −0,002 |
+| Laboratoires qui quittent le marché | BDPM historisée (sans photo de 06/2020 à 05/2024) | −0,003 |
+| Pénuries aux États-Unis | openFDA (pénuries en cours seulement) | −0,001 |
+| Importations de principes actifs | Eurostat Comext | −0,001 [−0,018 ; +0,021] |
+| Épidémies (grippe, infections respiratoires, diarrhées) | réseau Sentinelles | −0,004 [−0,012 ; +0,004] |
+| Informations de la BDPM, arrêts ANSM, ventes par présentation au grain substance | audit ChatGPT | ≤ +0,003 |
+| Archives AIFA et DMP, Tchéquie avant 2018, tarifs UCD | collectés le 24/11 | non branchés (question E secondaire, dates de publication non prouvées) |
+
+Essai complémentaire : la question principale au grain du médicament (CIS, 2022-2025). Les informations propres au
+médicament aident (AUC 0,63-0,65 contre 0,54-0,60 pour le modèle par substance appliqué aux médicaments), mais deviner
+le produit précis reste plus difficile que la substance (environ 1,9 fois le hasard contre 2,8). Gardé pour plus tard.
+
+### Europe : les signaux (question E)
 
 | Source | Contenu |
 |---|---|

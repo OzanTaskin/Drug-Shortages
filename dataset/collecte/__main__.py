@@ -11,13 +11,14 @@ Sinon, on vérifie que chaque fichier brut correspond à son empreinte dans le m
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 
-from . import (ansm_signalements, medicam, norvege, open_medic, slovaquie, sources_actuelles, suede, tchequie,
+from . import (ansm_signalements, data_ansm, medicam, norvege, open_medic, slovaquie, sources_actuelles, suede, tchequie,
                verification, wayback)
 from .commun import creer_session
 
 COLLECTES = {
     "actuelles": sources_actuelles.collecter,
     "ansm_signalements": ansm_signalements.collecter,
+    "data_ansm": data_ansm.collecter,
     "open_medic": open_medic.collecter,
     "medicam": medicam.collecter,
     "norvege": norvege.collecter,

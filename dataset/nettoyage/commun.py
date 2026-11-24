@@ -73,13 +73,13 @@ def resume(table):
             "empreinte_contenu": empreinte(pd.util.hash_pandas_object(table, index=False).to_numpy().tobytes())}
 
 
-def enregistrer(table, nom, dossier=CLEAN):
+def enregistrer(table, nom, dossier=CLEAN, compression="snappy"):
     """Écrit la table en Parquet et la trace dans le manifeste.json du dossier (résumé du contenu
     et provenance), pour pouvoir comparer deux exécutions (cours, diapo 65). Niveau 2 : data/clean ;
     niveau 3 : data/final."""
     dossier.mkdir(parents=True, exist_ok=True)
     chemin = dossier / f"{nom}.parquet"
-    table.to_parquet(chemin, index=False)
+    table.to_parquet(chemin, index=False, compression=compression)
 
     manifeste = dossier / "manifeste.json"
     entrees = json.loads(manifeste.read_text()) if manifeste.exists() else {}

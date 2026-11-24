@@ -30,6 +30,28 @@ EXPOSITIONS = {  # nom : (colonne, exposée si, colonne de couverture ou None)
 }
 
 
+MARCHE = ["m_specialites", "m_presentations", "m_titulaires", "m_generiques", "mkt_part_injectable", "mkt_connu"]
+
+
+def transformer(t):
+    """Variables du panel en échelle utilisable par un modèle linéaire (logarithmes des comptes et des rapports).
+    `ue_critique` est écartée de la base : elle vaut 0 pendant tout l'entraînement (liste de l'UE publiée en 12/2023)."""
+    import numpy as np
+    for entree, sortie in [("conso_6m_pub", "conso"), ("sig_annee_pub", "sig"), ("sig_cumul_pub", "sig_cumul"),
+                           ("mkt_nb_specialites", "m_specialites"), ("mkt_nb_presentations", "m_presentations"),
+                           ("mkt_nb_titulaires", "m_titulaires"), ("mkt_nb_generiques", "m_generiques"),
+                           ("taille_classe", "classe_taille")]:
+        t[sortie] = np.log1p(t[entree].astype("float64"))
+    t["tendance"], t["saison"] = np.log(t["conso_tendance_6m"].astype("float64")), np.log(t["conso_saison_cible"].astype("float64"))
+    for c in ["fr_affichee_3m", "fr_autres_classe_3m", "fr_part_classe_3m", "it_affichee_3m", "it_couvert", "no_nouvelle_3m",
+              "no_couvert", "se_nouvelle_3m", "cz_nouvelle_3m", "sk_nouvelle_3m", "mkt_part_injectable", "mkt_connu"]:
+        t[c] = t[c].astype("float64")
+    return t
+
+
+BASE = ["conso", "tendance", "saison", "sig", "sig_cumul", "fr_affichee_3m"]
+
+
 def calculer():
     panel = pd.read_parquet(PANEL)
     resultat = {"lignes": len(panel), "substances": int(panel["atc5"].nunique()), "mois": int(panel["mois"].nunique()),
@@ -57,14 +79,9 @@ def facteurs():
     from sklearn.pipeline import make_pipeline
     from sklearn.preprocessing import StandardScaler
 
-    t = pd.read_parquet(PANEL)
+    t = transformer(pd.read_parquet(PANEL))
     t = t[t["jeu"] != "ecart"].copy()
-    for entree, sortie in [("conso_6m_pub", "conso"), ("sig_annee_pub", "sig"), ("sig_cumul_pub", "sig_cumul")]:
-        t[sortie] = np.log1p(t[entree].astype("float64"))
-    t["tendance"], t["saison"] = np.log(t["conso_tendance_6m"].astype("float64")), np.log(t["conso_saison_cible"].astype("float64"))
-    for c in ["fr_affichee_3m", "fr_autres_classe_3m", "it_affichee_3m", "it_couvert", "no_nouvelle_3m", "no_couvert", "se_nouvelle_3m", "cz_nouvelle_3m", "sk_nouvelle_3m"]:
-        t[c] = t[c].astype("float64")
-    base = ["conso", "tendance", "saison", "ue_critique", "sig", "sig_cumul", "fr_affichee_3m"]
+    base = BASE
 
     def auc(donnees, colonnes, evaluation="test"):
         entrainement, test = donnees[donnees["jeu"] == "entrainement"], donnees[donnees["jeu"] == evaluation]
@@ -75,7 +92,9 @@ def facteurs():
 
     # Norvège : couverte jusqu'en 06/2024, donc évaluée sur la validation couverte (01 à 06/2024), pas sur le test.
     norvege = t[(t["jeu"] == "entrainement") | ((t["jeu"] == "validation") & (t["no_couvert"] == 1))]
-    return {"Q1 sans": auc(t, base), "Q1 avec": auc(t, base + ["fr_autres_classe_3m"]),
+    return {"Q1 sans": auc(t, base), "Q1 avec (compte brut)": auc(t, base + ["fr_autres_classe_3m"]),
+            "Q1 avec (part de la classe, taille contrôlée)": auc(t, base + ["fr_part_classe_3m", "classe_taille"]),
+            "Marché (base + structure du marché)": auc(t, base + MARCHE),
             "Q2 Italie sans": auc(t, base), "Q2 Italie avec": auc(t, base + ["it_affichee_3m", "it_couvert"]),
             "Q2 Suède avec": auc(t, base + ["se_nouvelle_3m"]), "Q2 Tchéquie avec": auc(t, base + ["cz_nouvelle_3m"]),
             "Q2 Slovaquie avec": auc(t, base + ["sk_nouvelle_3m"]),
@@ -84,26 +103,23 @@ def facteurs():
             "Q2 Norvège avec (validation 01-06/2024)": auc(norvege, base + ["no_nouvelle_3m", "no_couvert"], "validation")}
 
 
-def nouvelles_penuries(k=12):
-    """La question difficile : sur les seules substances calmes (aucun signalement depuis k mois), quels signaux
-    annoncent une rupture ? Taux de base, puis apport de chaque signal (régression logistique, entraînement →
-    test 2025 ; PR-AUC à comparer au taux de base, AUC à 0,5)."""
+def nouvelles_penuries(k=12, publie=True):
+    """La question difficile : sur les seules substances calmes, quels signaux annoncent une rupture ? Taux de base,
+    puis apport de chaque signal (régression logistique, entraînement → test 2025 ; PR-AUC à comparer au taux de
+    base, AUC à 0,5). `publie=True` : « calme » défini avec ce qui est publié à t (`calme_pub_*`), utilisable en
+    production ; `publie=False` : avec les vraies dates des signalements (protocole d'origine)."""
     import numpy as np
     from sklearn.linear_model import LogisticRegression
     from sklearn.metrics import average_precision_score, roc_auc_score
     from sklearn.pipeline import make_pipeline
     from sklearn.preprocessing import StandardScaler
 
-    t = pd.read_parquet(PANEL)
-    t = t[(t[f"calme_{k}m"] == 1) & (t["jeu"].isin(["entrainement", "test"]))].copy()
-    cible = f"cible_nouvelle_{k}m"
-    for entree, sortie in [("conso_6m_pub", "conso"), ("sig_annee_pub", "sig"), ("sig_cumul_pub", "sig_cumul")]:
-        t[sortie] = np.log1p(t[entree].astype("float64"))
-    t["tendance"], t["saison"] = np.log(t["conso_tendance_6m"].astype("float64")), np.log(t["conso_saison_cible"].astype("float64"))
+    t = transformer(pd.read_parquet(PANEL))
+    marque = "_pub" if publie else ""
+    t = t[(t[f"calme{marque}_{k}m"] == 1) & (t["jeu"].isin(["entrainement", "test"]))].copy()
+    cible = f"cible_nouvelle{marque}_{k}m"
     europe = ["it_affichee_3m", "it_couvert", "se_nouvelle_3m", "cz_nouvelle_3m", "sk_nouvelle_3m"]
-    for c in europe + ["fr_affichee_3m", "fr_autres_classe_3m"]:
-        t[c] = t[c].astype("float64")
-    base = ["conso", "tendance", "saison", "ue_critique", "sig", "sig_cumul", "fr_affichee_3m"]
+    base = BASE
     entrainement, test = t[t["jeu"] == "entrainement"], t[t["jeu"] == "test"]
 
     def evaluer(colonnes):
@@ -112,13 +128,14 @@ def nouvelles_penuries(k=12):
         return float(roc_auc_score(test[cible], prob)), float(average_precision_score(test[cible], prob))
 
     resultat = {"lignes_test": len(test), "positives_test": int(test[cible].sum()), "taux_test": float(test[cible].mean()),
-                "modeles": {"base": evaluer(base), "base + Q1 (classe)": evaluer(base + ["fr_autres_classe_3m"]),
+                "modeles": {"base": evaluer(base), "base + marché": evaluer(base + MARCHE),
+                            "base + Q1 (part de la classe)": evaluer(base + ["fr_part_classe_3m", "classe_taille"]),
                             "base + Italie": evaluer(base + ["it_affichee_3m", "it_couvert"]),
                             "base + Suède": evaluer(base + ["se_nouvelle_3m"]),
                             "base + Tchéquie": evaluer(base + ["cz_nouvelle_3m"]),
                             "base + Slovaquie": evaluer(base + ["sk_nouvelle_3m"]),
                             "base + tous les pays": evaluer(base + europe),
-                            "base + tous les pays + Q1": evaluer(base + europe + ["fr_autres_classe_3m"])},
+                            "base + tous les pays + marché + Q1": evaluer(base + europe + MARCHE + ["fr_part_classe_3m", "classe_taille"])},
                 "seuls": {}}
     for c in ["sig_cumul", "conso", "fr_affichee_3m", "fr_autres_classe_3m"] + europe[:1] + europe[2:]:
         if test[c].nunique() > 1:
@@ -142,12 +159,14 @@ def main():
     print("\nSignaux contrôlés (régression logistique, test 2025 sauf mention) :")
     for nom, d in facteurs().items():
         print(f"  {nom:40} AUC {d['auc']:.3f}  PR-AUC {d['pr_auc']:.3f}")
-    n = nouvelles_penuries(12)
-    print(f"\nNouvelles pénuries (substances sans signalement depuis 12 mois), test 2025 : {n['lignes_test']} lignes, "
-          f"{n['positives_test']} positives, taux de base {pct(n['taux_test'])} (= PR-AUC du hasard)")
-    for nom, (a, pr) in n["modeles"].items():
-        print(f"  {nom:28} AUC {a:.3f}  PR-AUC {pr:.3f}")
-    print("  variables seules (AUC) : " + ", ".join(f"{c} {v:.3f}" for c, v in n["seuls"].items()))
+    for publie in (True, False):
+        n = nouvelles_penuries(12, publie)
+        definition = "calme défini avec ce qui est publié à t" if publie else "calme défini avec les vraies dates (non publiées)"
+        print(f"\nNouvelles pénuries ({definition}), test 2025 : {n['lignes_test']} lignes, "
+              f"{n['positives_test']} positives, taux de base {pct(n['taux_test'])} (= PR-AUC du hasard)")
+        for nom, (a, pr) in n["modeles"].items():
+            print(f"  {nom:36} AUC {a:.3f}  PR-AUC {pr:.3f}")
+        print("  variables seules (AUC) : " + ", ".join(f"{c} {v:.3f}" for c, v in n["seuls"].items()))
 
 
 if __name__ == "__main__":

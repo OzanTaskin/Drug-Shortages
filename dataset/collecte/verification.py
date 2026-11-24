@@ -19,9 +19,16 @@ OBSOLETES = {
 }
 
 
+# Sources collectées le 24/11/2026 pour des pistes écartées (archives AIFA et DMP, Tchéquie avant 2018, tarifs UCD) :
+# retirées du disque le même jour, leurs lignes restent dans le manifeste comme trace (voir EXPLICATIONS.md, section 2).
+SOURCES_RETIREES = {"aifa_archive_annuelle", "dmp_page_archivee", "sukl_historique_avant_2018", "cnam_ucd_historique"}
+
+
 def verifier():
     # En cas de retéléchargement, la dernière ligne d'un fichier fait foi.
-    empreintes = {ligne["fichier"]: ligne["sha256"] for ligne in lire_manifeste()}
+    lignes = lire_manifeste()
+    empreintes = {ligne["fichier"]: ligne["sha256"] for ligne in lignes}
+    retires = {ligne["fichier"] for ligne in lignes if ligne["source"] in SOURCES_RETIREES}
     problemes, nb_fichiers = [], 0
     for chemin in sorted(RAW.rglob("*")):
         if not chemin.is_file() or chemin.name in IGNORES:
@@ -37,7 +44,7 @@ def verifier():
     # Un fichier tracé dans le manifeste mais absent du disque (effacé, déplacé) fausse les tables sans erreur :
     # par exemple, sans l'historique suédois, la Suède passe de 15 886 à 2 422 épisodes.
     for relatif in sorted(empreintes):
-        if relatif not in OBSOLETES and not (RAW / relatif).is_file():
+        if relatif not in OBSOLETES and relatif not in retires and not (RAW / relatif).is_file():
             problemes.append(f"tracé dans le manifeste mais absent du disque : {relatif}")
     if problemes:
         raise SystemExit(f"Couche brute non conforme ({len(problemes)} problème(s)) :\n  "

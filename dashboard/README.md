@@ -27,10 +27,16 @@ Pour reconstruire les tables résumées après une mise à jour du dataset (il f
 .venv/bin/python dashboard/construire_donnees.py
 ```
 
-## Les sept vues
+## Les onze vues
+
+Les quatre premiers onglets sont centrés sur la **question principale** (prédire les pénuries en France) ; ils lisent `donnees/panel_pred.parquet` (le panel substance × mois). Ils explorent, sans aucun modèle.
 
 | Onglet | Ce qu'il montre | Pourquoi cette forme |
 |---|---|---|
+| **Prévisibilité** | part de positifs dans le temps selon que la substance a déjà été signalée ou non ; positifs « déjà actifs » contre « nouvelles pénuries » ; déséquilibre des classes par jeu ; saisonnalité année × mois, pour la cible choisie | montre ce qu'il y a à prévoir et à quel point la persistance suffit |
+| **Facteurs de risque** | taux de positifs par classe d'une variable au choix (avec intervalle de confiance) ; classement des 35 variables par AUC univariée, entraînement + validation contre test | une variable informative a un taux qui varie, de façon stable entre jeux |
+| **Signaux européens** | taux de positifs quand le signal d'un pays est allumé ou éteint (Q2) et quand une substance voisine est en pénurie (Q1) ; corrélation décalée entre les nouvelles pénuries de chaque pays et celles de la France | un pays en avance se verrait à droite de 0 |
+| **Trajectoire d'une substance** | cible et signaux mois par mois pour une substance, avec cumul de signalements, consommation, marché et prix | ce qu'un modèle verrait ligne par ligne |
 | **Carte de l'Europe** | pénuries en cours par pays (par million d'habitants ou en effectif), au choix de l'année ; un clic sur un pays affiche son profil ; frise de ce que chaque source observe (période, dates des archives) | données géographiques ; la frise rend visibles les trous des archives Wayback |
 | **Dans le temps** | pénuries en cours ou nouvelles par mois, par pays (effectif, par million d'habitants, ou indice 2022 = 100) ; saisonnalité des signalements ANSM (année × mois) ; concentration des signalements par laboratoire | séries temporelles ; l'indice compare les dynamiques sans l'effet des définitions nationales ; axe log pour les 557 laboratoires |
 | **Classes thérapeutiques** | arbre ATC (classe → sous-classe → substance), lié à une carte de chaleur sous-classe × mois (clic sur l'arbre = filtre, clic sur une case = liste des substances) | hiérarchie ; carte de chaleur lisible : 45 sous-classes d'au moins 5 substances, lignes ordonnées par clustering, couleur log quand la mesure est asymétrique |

@@ -1,6 +1,49 @@
 {
+ "ansm_declarations": {
+  "construite_le": "2026-11-24T22:35:39",
+  "lignes": 12465,
+  "colonnes": [
+   "cis",
+   "atc5",
+   "medicament",
+   "date_declaration",
+   "annee",
+   "classification",
+   "cause",
+   "cause_production",
+   "cause_demande",
+   "cause_approvisionnement",
+   "cause_qualite",
+   "cause_reglementaire",
+   "cause_logistique",
+   "cause_arret",
+   "cause_autre",
+   "famille_cause",
+   "nb_causes",
+   "publication",
+   "doublon"
+  ],
+  "valeurs_vides": 132,
+  "sommes": {
+   "annee": 25213960.0,
+   "cause_production": 3871.0,
+   "cause_demande": 3215.0,
+   "cause_approvisionnement": 1440.0,
+   "cause_qualite": 542.0,
+   "cause_reglementaire": 693.0,
+   "cause_logistique": 240.0,
+   "cause_arret": 108.0,
+   "cause_autre": 3722.0,
+   "nb_causes": 13831.0,
+   "doublon": 190.0
+  },
+  "empreinte_contenu": "04c95f7fd8c007eb",
+  "commit": "6455256+modifs",
+  "empreinte_code": "235987797c80db7d",
+  "empreinte_brut": "a313ff21de0e405e"
+ },
  "ansm_episodes": {
-  "construite_le": "2026-11-23T16:05:58",
+  "construite_le": "2026-11-24T22:35:35",
   "lignes": 2775,
   "colonnes": [
    "fiche",
@@ -32,12 +75,12 @@
    "duree_jours": 444734.0
   },
   "empreinte_contenu": "13262be1a5aa06b3",
-  "commit": "851dda1+modifs",
-  "empreinte_code": "8bed1e93604bc633",
-  "empreinte_brut": "abc7b2d14d98af37"
+  "commit": "6455256+modifs",
+  "empreinte_code": "235987797c80db7d",
+  "empreinte_brut": "a313ff21de0e405e"
  },
  "ansm_fiches": {
-  "construite_le": "2026-11-23T16:05:57",
+  "construite_le": "2026-11-24T22:35:34",
   "lignes": 2598,
   "colonnes": [
    "fiche",
@@ -52,12 +95,12 @@
   "valeurs_vides": 3012,
   "sommes": {},
   "empreinte_contenu": "ecf41cfa2b0b307b",
-  "commit": "851dda1+modifs",
-  "empreinte_code": "8bed1e93604bc633",
-  "empreinte_brut": "abc7b2d14d98af37"
+  "commit": "6455256+modifs",
+  "empreinte_code": "235987797c80db7d",
+  "empreinte_brut": "a313ff21de0e405e"
  },
  "ansm_observations": {
-  "construite_le": "2026-11-23T16:05:50",
+  "construite_le": "2026-11-24T22:35:27",
   "lignes": 25823,
   "colonnes": [
    "date_photo",
@@ -74,12 +117,12 @@
   "valeurs_vides": 52412,
   "sommes": {},
   "empreinte_contenu": "b1ec23bb1d8d1681",
-  "commit": "851dda1+modifs",
-  "empreinte_code": "8bed1e93604bc633",
-  "empreinte_brut": "abc7b2d14d98af37"
+  "commit": "6455256+modifs",
+  "empreinte_code": "235987797c80db7d",
+  "empreinte_brut": "a313ff21de0e405e"
  },
  "ansm_signalements": {
-  "construite_le": "2026-11-23T16:06:01",
+  "construite_le": "2026-11-24T22:35:39",
   "lignes": 22501,
   "colonnes": [
    "date_signalement",
@@ -100,12 +143,12 @@
    "ligne_repetee": 250.0
   },
   "empreinte_contenu": "f456726830101652",
-  "commit": "851dda1+modifs",
-  "empreinte_code": "8bed1e93604bc633",
-  "empreinte_brut": "abc7b2d14d98af37"
+  "commit": "6455256+modifs",
+  "empreinte_code": "235987797c80db7d",
+  "empreinte_brut": "a313ff21de0e405e"
  },
  "atc": {
-  "construite_le": "2026-11-23T16:05:33",
+  "construite_le": "2026-11-24T22:34:50",
   "lignes": 1333,
   "colonnes": [
    "atc1",
@@ -122,12 +165,12 @@
   "valeurs_vides": 0,
   "sommes": {},
   "empreinte_contenu": "98e6a490da906efd",
-  "commit": "851dda1+modifs",
-  "empreinte_code": "8bed1e93604bc633",
-  "empreinte_brut": "abc7b2d14d98af37"
+  "commit": "6455256+modifs",
+  "empreinte_code": "235987797c80db7d",
+  "empreinte_brut": "a313ff21de0e405e"
  },
  "bdpm_compositions": {
-  "construite_le": "2026-11-23T16:05:14",
+  "construite_le": "2026-11-24T22:34:33",
   "lignes": 32439,
   "colonnes": [
    "cis",
@@ -142,12 +185,12 @@
   "valeurs_vides": 5688,
   "sommes": {},
   "empreinte_contenu": "2cfb4b1130959112",
-  "commit": "851dda1+modifs",
-  "empreinte_code": "8bed1e93604bc633",
-  "empreinte_brut": "abc7b2d14d98af37"
+  "commit": "6455256+modifs",
+  "empreinte_code": "235987797c80db7d",
+  "empreinte_brut": "a313ff21de0e405e"
  },
  "bdpm_dispo_observations": {
-  "construite_le": "2026-11-23T16:05:14",
+  "construite_le": "2026-11-24T22:34:33",
   "lignes": 11447,
   "colonnes": [
    "date_photo",
@@ -165,12 +208,12 @@
   "valeurs_vides": 19486,
   "sommes": {},
   "empreinte_contenu": "b8ea7d72911b2bc4",
-  "commit": "851dda1+modifs",
-  "empreinte_code": "8bed1e93604bc633",
-  "empreinte_brut": "abc7b2d14d98af37"
+  "commit": "6455256+modifs",
+  "empreinte_code": "235987797c80db7d",
+  "empreinte_brut": "a313ff21de0e405e"
  },
  "bdpm_generiques": {
-  "construite_le": "2026-11-23T16:05:14",
+  "construite_le": "2026-11-24T22:34:33",
   "lignes": 10737,
   "colonnes": [
    "groupe_generique",
@@ -182,12 +225,12 @@
   "valeurs_vides": 0,
   "sommes": {},
   "empreinte_contenu": "7aee188b6eaab1cf",
-  "commit": "851dda1+modifs",
-  "empreinte_code": "8bed1e93604bc633",
-  "empreinte_brut": "abc7b2d14d98af37"
+  "commit": "6455256+modifs",
+  "empreinte_code": "235987797c80db7d",
+  "empreinte_brut": "a313ff21de0e405e"
  },
  "bdpm_generiques_historique": {
-  "construite_le": "2026-11-23T16:05:19",
+  "construite_le": "2026-11-24T22:34:38",
   "lignes": 15810,
   "colonnes": [
    "groupe_generique",
@@ -199,12 +242,12 @@
   "valeurs_vides": 10737,
   "sommes": {},
   "empreinte_contenu": "15ccd4967d967a3f",
-  "commit": "851dda1+modifs",
-  "empreinte_code": "8bed1e93604bc633",
-  "empreinte_brut": "abc7b2d14d98af37"
+  "commit": "6455256+modifs",
+  "empreinte_code": "235987797c80db7d",
+  "empreinte_brut": "a313ff21de0e405e"
  },
  "bdpm_mitm": {
-  "construite_le": "2026-11-23T16:05:14",
+  "construite_le": "2026-11-24T22:34:33",
   "lignes": 7711,
   "colonnes": [
    "cis",
@@ -215,12 +258,12 @@
   "valeurs_vides": 0,
   "sommes": {},
   "empreinte_contenu": "d7ce10bce73f6d14",
-  "commit": "851dda1+modifs",
-  "empreinte_code": "8bed1e93604bc633",
-  "empreinte_brut": "abc7b2d14d98af37"
+  "commit": "6455256+modifs",
+  "empreinte_code": "235987797c80db7d",
+  "empreinte_brut": "a313ff21de0e405e"
  },
  "bdpm_presentations": {
-  "construite_le": "2026-11-23T16:05:14",
+  "construite_le": "2026-11-24T22:34:33",
   "lignes": 20923,
   "colonnes": [
    "cis",
@@ -244,12 +287,12 @@
    "honoraires": 17054.94
   },
   "empreinte_contenu": "e65a592354a812ef",
-  "commit": "851dda1+modifs",
-  "empreinte_code": "8bed1e93604bc633",
-  "empreinte_brut": "abc7b2d14d98af37"
+  "commit": "6455256+modifs",
+  "empreinte_code": "235987797c80db7d",
+  "empreinte_brut": "a313ff21de0e405e"
  },
  "bdpm_presentations_historique": {
-  "construite_le": "2026-11-23T16:05:19",
+  "construite_le": "2026-11-24T22:34:38",
   "lignes": 38776,
   "colonnes": [
    "cip13",
@@ -263,12 +306,12 @@
    "commercialisee": 27221.0
   },
   "empreinte_contenu": "f2961d0bf671daef",
-  "commit": "851dda1+modifs",
-  "empreinte_code": "8bed1e93604bc633",
-  "empreinte_brut": "abc7b2d14d98af37"
+  "commit": "6455256+modifs",
+  "empreinte_code": "235987797c80db7d",
+  "empreinte_brut": "a313ff21de0e405e"
  },
  "bdpm_specialites": {
-  "construite_le": "2026-11-23T16:05:14",
+  "construite_le": "2026-11-24T22:34:33",
   "lignes": 15883,
   "colonnes": [
    "cis",
@@ -287,12 +330,12 @@
   "valeurs_vides": 27162,
   "sommes": {},
   "empreinte_contenu": "0dc0aeb98b31408b",
-  "commit": "851dda1+modifs",
-  "empreinte_code": "8bed1e93604bc633",
-  "empreinte_brut": "abc7b2d14d98af37"
+  "commit": "6455256+modifs",
+  "empreinte_code": "235987797c80db7d",
+  "empreinte_brut": "a313ff21de0e405e"
  },
  "bdpm_specialites_historique": {
-  "construite_le": "2026-11-23T16:05:16",
+  "construite_le": "2026-11-24T22:34:35",
   "lignes": 36200,
   "colonnes": [
    "cis",
@@ -309,12 +352,12 @@
    "commercialise": 28499.0
   },
   "empreinte_contenu": "089273332937646e",
-  "commit": "851dda1+modifs",
-  "empreinte_code": "8bed1e93604bc633",
-  "empreinte_brut": "abc7b2d14d98af37"
+  "commit": "6455256+modifs",
+  "empreinte_code": "235987797c80db7d",
+  "empreinte_brut": "a313ff21de0e405e"
  },
  "cip_atc": {
-  "construite_le": "2026-11-23T16:05:33",
+  "construite_le": "2026-11-24T22:34:50",
   "lignes": 15963,
   "colonnes": [
    "cip13",
@@ -330,12 +373,12 @@
    "derniere_annee_remboursee": 32313578.0
   },
   "empreinte_contenu": "8ed378bf6d3eaae7",
-  "commit": "851dda1+modifs",
-  "empreinte_code": "8bed1e93604bc633",
-  "empreinte_brut": "abc7b2d14d98af37"
+  "commit": "6455256+modifs",
+  "empreinte_code": "235987797c80db7d",
+  "empreinte_brut": "a313ff21de0e405e"
  },
  "consommation": {
-  "construite_le": "2026-11-23T16:05:33",
+  "construite_le": "2026-11-24T22:34:50",
   "lignes": 8045,
   "colonnes": [
    "atc5",
@@ -352,12 +395,41 @@
    "nb_presentations": 88155.0
   },
   "empreinte_contenu": "66a8f8b0457c4d87",
-  "commit": "851dda1+modifs",
-  "empreinte_code": "8bed1e93604bc633",
-  "empreinte_brut": "abc7b2d14d98af37"
+  "commit": "6455256+modifs",
+  "empreinte_code": "235987797c80db7d",
+  "empreinte_brut": "a313ff21de0e405e"
+ },
+ "consommation_cip_mensuelle": {
+  "construite_le": "2026-11-24T22:35:21",
+  "lignes": 1739768,
+  "colonnes": [
+   "cip13",
+   "cis",
+   "atc5",
+   "groupe_generique",
+   "type_generique",
+   "mois",
+   "semestre",
+   "boites",
+   "montant_rembourse",
+   "base_remboursement",
+   "publication",
+   "publication_officielle"
+  ],
+  "valeurs_vides": 993093,
+  "sommes": {
+   "boites": 26482289700.0,
+   "montant_rembourse": 251625322551.56,
+   "base_remboursement": 292537322564.55,
+   "publication_officielle": 915206.0
+  },
+  "empreinte_contenu": "145476a5157d3eea",
+  "commit": "6455256+modifs",
+  "empreinte_code": "235987797c80db7d",
+  "empreinte_brut": "a313ff21de0e405e"
  },
  "consommation_mensuelle": {
-  "construite_le": "2026-11-23T16:05:45",
+  "construite_le": "2026-11-24T22:35:03",
   "lignes": 161754,
   "colonnes": [
    "atc5",
@@ -375,12 +447,12 @@
    "nb_presentations_vendues": 1738938.0
   },
   "empreinte_contenu": "c059ab376aec0b41",
-  "commit": "851dda1+modifs",
-  "empreinte_code": "8bed1e93604bc633",
-  "empreinte_brut": "abc7b2d14d98af37"
+  "commit": "6455256+modifs",
+  "empreinte_code": "235987797c80db7d",
+  "empreinte_brut": "a313ff21de0e405e"
  },
  "couverture_mensuelle": {
-  "construite_le": "2026-11-23T16:06:18",
+  "construite_le": "2026-11-24T22:35:56",
   "lignes": 624,
   "colonnes": [
    "pays",
@@ -411,12 +483,12 @@
    "stock_fiable": 478.0
   },
   "empreinte_contenu": "a4a8f0d9109167ab",
-  "commit": "851dda1+modifs",
-  "empreinte_code": "8bed1e93604bc633",
-  "empreinte_brut": "abc7b2d14d98af37"
+  "commit": "6455256+modifs",
+  "empreinte_code": "235987797c80db7d",
+  "empreinte_brut": "a313ff21de0e405e"
  },
  "europe_episodes": {
-  "construite_le": "2026-11-23T16:06:18",
+  "construite_le": "2026-11-24T22:35:55",
   "lignes": 69790,
   "colonnes": [
    "pays",
@@ -444,12 +516,12 @@
    "en_cours": 7490.0
   },
   "empreinte_contenu": "b3d4aaf6cde768e8",
-  "commit": "851dda1+modifs",
-  "empreinte_code": "8bed1e93604bc633",
-  "empreinte_brut": "abc7b2d14d98af37"
+  "commit": "6455256+modifs",
+  "empreinte_code": "235987797c80db7d",
+  "empreinte_brut": "a313ff21de0e405e"
  },
  "europe_observations": {
-  "construite_le": "2026-11-23T16:06:04",
+  "construite_le": "2026-11-24T22:35:42",
   "lignes": 197036,
   "colonnes": [
    "pays",
@@ -469,12 +541,12 @@
   "valeurs_vides": 723593,
   "sommes": {},
   "empreinte_contenu": "09f6e53f516ac1d6",
-  "commit": "851dda1+modifs",
-  "empreinte_code": "8bed1e93604bc633",
-  "empreinte_brut": "abc7b2d14d98af37"
+  "commit": "6455256+modifs",
+  "empreinte_code": "235987797c80db7d",
+  "empreinte_brut": "a313ff21de0e405e"
  },
  "medicam_non_classe": {
-  "construite_le": "2026-11-23T16:05:40",
+  "construite_le": "2026-11-24T22:34:58",
   "lignes": 138,
   "colonnes": [
    "mois",
@@ -487,12 +559,12 @@
    "boites_non_classees": 1094660495.0
   },
   "empreinte_contenu": "e8b46a40e3a97628",
-  "commit": "851dda1+modifs",
-  "empreinte_code": "8bed1e93604bc633",
-  "empreinte_brut": "abc7b2d14d98af37"
+  "commit": "6455256+modifs",
+  "empreinte_code": "235987797c80db7d",
+  "empreinte_brut": "a313ff21de0e405e"
  },
  "medicam_reconciliation": {
-  "construite_le": "2026-11-23T16:05:45",
+  "construite_le": "2026-11-24T22:35:22",
   "lignes": 10,
   "colonnes": [
    "annee",
@@ -508,12 +580,12 @@
    "mois_presents": 120.0
   },
   "empreinte_contenu": "67c836777211775b",
-  "commit": "851dda1+modifs",
-  "empreinte_code": "8bed1e93604bc633",
-  "empreinte_brut": "abc7b2d14d98af37"
+  "commit": "6455256+modifs",
+  "empreinte_code": "235987797c80db7d",
+  "empreinte_brut": "a313ff21de0e405e"
  },
  "penuries_fr_mensuel": {
-  "construite_le": "2026-11-23T16:06:18",
+  "construite_le": "2026-11-24T22:35:56",
   "lignes": 222921,
   "colonnes": [
    "atc5",
@@ -533,12 +605,12 @@
    "nb_nouvelles_penuries_affichees": 2258.0
   },
   "empreinte_contenu": "778d7fa8276be4bf",
-  "commit": "851dda1+modifs",
-  "empreinte_code": "8bed1e93604bc633",
-  "empreinte_brut": "abc7b2d14d98af37"
+  "commit": "6455256+modifs",
+  "empreinte_code": "235987797c80db7d",
+  "empreinte_brut": "a313ff21de0e405e"
  },
  "produits": {
-  "construite_le": "2026-11-23T16:05:45",
+  "construite_le": "2026-11-24T22:35:23",
   "lignes": 15883,
   "colonnes": [
    "cis",
@@ -563,12 +635,12 @@
    "nb_substances": 20862.0
   },
   "empreinte_contenu": "553e8764aa46f3da",
-  "commit": "851dda1+modifs",
-  "empreinte_code": "8bed1e93604bc633",
-  "empreinte_brut": "abc7b2d14d98af37"
+  "commit": "6455256+modifs",
+  "empreinte_code": "235987797c80db7d",
+  "empreinte_brut": "a313ff21de0e405e"
  },
  "shortage_events": {
-  "construite_le": "2026-11-23T16:06:18",
+  "construite_le": "2026-11-24T22:35:55",
   "lignes": 72565,
   "colonnes": [
    "pays",
@@ -610,12 +682,12 @@
    "doublon": 5636.0
   },
   "empreinte_contenu": "dfe8eb82c6129043",
-  "commit": "851dda1+modifs",
-  "empreinte_code": "8bed1e93604bc633",
-  "empreinte_brut": "abc7b2d14d98af37"
+  "commit": "6455256+modifs",
+  "empreinte_code": "235987797c80db7d",
+  "empreinte_brut": "a313ff21de0e405e"
  },
  "ue_liste_critique": {
-  "construite_le": "2026-11-23T16:05:19",
+  "construite_le": "2026-11-24T22:34:39",
   "lignes": 299,
   "colonnes": [
    "atc5",
@@ -626,8 +698,8 @@
   "valeurs_vides": 0,
   "sommes": {},
   "empreinte_contenu": "8521d1f7e2d43597",
-  "commit": "851dda1+modifs",
-  "empreinte_code": "8bed1e93604bc633",
-  "empreinte_brut": "abc7b2d14d98af37"
+  "commit": "6455256+modifs",
+  "empreinte_code": "235987797c80db7d",
+  "empreinte_brut": "a313ff21de0e405e"
  }
 }

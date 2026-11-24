@@ -26,6 +26,7 @@ GRAINS = {
     "atc": ["atc5"],
     "consommation": ["atc5", "annee"],
     "consommation_mensuelle": ["atc5", "mois"],
+    "consommation_cip_mensuelle": ["cip13", "mois"],
     "cip_atc": ["cip13"],
     "ansm_fiches": ["fiche"],
     "ansm_episodes": ["fiche", "numero_episode"],
@@ -38,8 +39,10 @@ GRAINS = {
     "bdpm_presentations_historique": ["cip13", "valid_from"],
     "bdpm_generiques_historique": ["groupe_generique", "cis", "valid_from"],
 }
-TABLES_ATC5 = ["consommation_mensuelle", "produits", "ansm_fiches", "ansm_signalements", "shortage_events", "penuries_fr_mensuel",
-               "ue_liste_critique"]
+# ansm_declarations n'a pas de clé naturelle (déclarations répétées à l'identique repérées par `doublon`) :
+# ses contrôles sont dans nettoyage/ansm_declarations.py.
+TABLES_ATC5 = ["consommation_mensuelle", "consommation_cip_mensuelle", "produits", "ansm_fiches", "ansm_signalements", "ansm_declarations", "shortage_events",
+               "penuries_fr_mensuel", "ue_liste_critique"]
 HISTORISEES = {"bdpm_specialites_historique": ["cis"], "bdpm_presentations_historique": ["cip13"],
                "bdpm_generiques_historique": ["groupe_generique", "cis"]}
 

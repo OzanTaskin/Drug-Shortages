@@ -1,0 +1,10 @@
+{
+  "title": "DALAS - Dashboard d'exploration",
+  "lang": "fr",
+  "theme": "ink-blue",
+  "width": 1920,
+  "height": 1080,
+  "transition": "fade",
+  "motion": "balanced",
+  "exit_hint": "Press Esc to exit full screen."
+}

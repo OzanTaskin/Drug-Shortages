@@ -1,0 +1,2 @@
+.two-col { grid-template-columns: 1.25fr 1fr; align-items: center; gap: 56px; }
+.two-col img { width: 100%; height: auto; border-radius: 12px; box-shadow: 0 6px 24px rgba(15,23,42,.12); }

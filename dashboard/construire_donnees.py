@@ -29,26 +29,7 @@ COUVERTURE = {"FR": "2015-02", "IT": "2019-08", "DE": "2024-07", "NO": "2019-01"
 FIN_COUVERTURE = {"NO": "2024-06"}
 MIN_TAILLE = 5  # substances minimum par sous-classe ATC2 dans la carte de chaleur
 
-# Familles de causes : mots-clés (minuscules) dans les libellés en italien, allemand, norvégien, suédois,
-# tchèque (traduit en anglais par l'agence). Le premier motif qui correspond l'emporte.
-FAMILLES = [
-    ("Demande en hausse", r"richiesta|økt salg|demand|increased"),
-    ("Production / qualité", r"produtt|produk|produc|manufactur|quality|kvalit|råvare|frigivelse|gmp"),
-    ("Distribution / capacité", r"distribu|capacit|kapasitet|levering|deliver|logist|forniture|transport"),
-    ("Arrêt / raison commerciale", r"commerci|cessat|withdraw|revocat|lavt salg|marketing|switch|reimburs|"
-                                   r"sospensione|avvenuta|endring|discontinu"),
-    ("Réglementaire", r"regolator|regulat|procedur|regulator|myndighet"),
-]
-
-
-def famille_cause(raison: object) -> str:
-    if not isinstance(raison, str) or not raison.strip():
-        return "Non renseignée"
-    texte = raison.lower()
-    for nom, motif in FAMILLES:
-        if re.search(motif, texte):
-            return nom
-    return "Autre"
+# Les familles de causes viennent du niveau 2 (`dataset/nettoyage/causes.py`, colonne `cause` de shortage_events).
 
 
 def mois_actifs(ep: pd.DataFrame) -> pd.DataFrame:
@@ -94,14 +75,14 @@ def main() -> None:
     obs_eu = pd.read_parquet(DATA / "clean" / "europe_observations.parquet")
 
     # ── Épisodes ───────────────────────────────────────────────────────────────────────────────
-    ep = ev[["pays", "id_episode", "medicament", "substance", "atc5", "debut", "fin", "en_cours", "type_episode",
-             "raison", "publication", "censure_gauche", "censure_droite"]].copy()
+    # Colonnes de qualité du niveau 2 : on écarte les doublons repérés, et on reprend la famille de cause et la durée
+    # validées par le nettoyage (durée vide en cas d'anomalie de date ou de censure).
+    ep = ev.loc[~ev["doublon"], ["pays", "id_episode", "medicament", "substance", "atc5", "debut", "fin", "en_cours",
+                                 "type_episode", "cause", "duree_j", "publication", "censure_gauche", "censure_droite"]].copy()
     ep["pays"] = ep["pays"].astype(str)
     ep["type_episode"] = ep["type_episode"].astype(str)
-    ep["cause"] = ep["raison"].map(famille_cause)
-    ep["duree_j"] = (ep["fin"] - ep["debut"]).dt.days.where(~ep["en_cours"])
-    ep.loc[ep["duree_j"] < 0, "duree_j"] = np.nan
-    ep = ep.drop(columns="raison")
+    ep["cause"] = ep["cause"].astype(str)
+    ep["duree_j"] = ep["duree_j"].astype("float64")
     ep.to_parquet(SORTIE / "episodes.parquet", index=False)
 
     # ── Substances (une ligne par code ATC5) ──────────────────────────────────────────────────
@@ -211,9 +192,18 @@ def main() -> None:
     parts.loc[couv["no_couvert"] == 0, "no_nouvelle_3m"] = np.nan
     parts.reset_index().to_parquet(SORTIE / "panel_signaux.parquet", index=False)
 
+    # ── Panel (versions compactes) pour les vues « prédire » : une ligne par substance × mois ──
+    cols = [c for c in panel.columns if c not in ("semestre",)]
+    pp = panel[cols].copy()
+    for c in pp.select_dtypes("float64").columns:
+        pp[c] = pp[c].astype("float32")
+    pp["jeu"] = pp["jeu"].astype(str)
+    pp["atc5"] = pp["atc5"].astype(str)
+    pp.to_parquet(SORTIE / "panel_pred.parquet", index=False, compression="zstd")
+
     meta = {"ordres_atc2": ordres, "min_taille_atc2": MIN_TAILLE,"couverture": COUVERTURE, "fin_couverture": FIN_COUVERTURE,
             "dernier_mois": str(DERNIER_MOIS), "panel_lignes": int(len(panel)),
-            "panel_substances": int(panel["atc5"].nunique()), "episodes": int(len(ev))}
+            "panel_substances": int(panel["atc5"].nunique()), "episodes": int(len(ep))}
     (SORTIE / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1))
 
     for f in sorted(SORTIE.glob("*")):
