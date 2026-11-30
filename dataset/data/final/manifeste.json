@@ -1,6 +1,6 @@
 {
  "panel_fr": {
-  "construite_le": "2026-11-24T22:35:59",
+  "construite_le": "2026-11-25T14:50:37",
   "lignes": 58410,
   "colonnes": [
    "atc5",
@@ -108,12 +108,12 @@
    "mkt_nb_presentations": 777001.0,
    "mkt_nb_titulaires": 238192.0,
    "mkt_nb_generiques": 362716.0,
-   "mkt_part_injectable": 14718.02,
-   "mkt_part_orale_solide": 23894.0,
-   "mkt_part_ophtalmique": 1865.0,
-   "mkt_part_cutanee": 660.0,
-   "mkt_part_inhalee": 1718.0,
-   "mkt_hhi_titulaires": 32989.5,
+   "mkt_part_injectable": 14718.03,
+   "mkt_part_orale_solide": 31968.97,
+   "mkt_part_ophtalmique": 2027.3,
+   "mkt_part_cutanee": 1179.04,
+   "mkt_part_inhalee": 1920.74,
+   "mkt_hhi_titulaires": 32989.55,
    "mkt_connu": 55401.0,
    "age_substance_ans": 1370108.0,
    "prix_boite_pub": 36222080.0,
@@ -123,9 +123,9 @@
    "prix_rel_classe": 2245.6,
    "ue_critique": 3380.0
   },
-  "empreinte_contenu": "bbf722a29c9628d4",
-  "commit": "6455256+modifs",
-  "empreinte_code": "235987797c80db7d",
+  "empreinte_contenu": "4aee854bf8f80405",
+  "commit": "4dcb999+modifs",
+  "empreinte_code": "8a4ec8b28174e4ba",
   "empreinte_brut": "a313ff21de0e405e"
  }
 }

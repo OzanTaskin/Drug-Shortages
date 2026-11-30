@@ -504,7 +504,9 @@ def construire():
 
     # Structure du marché (BDPM historisée)
     for nom, matrice in variables_marche(avec, mois).items():
-        table[nom] = matrice.ravel().astype("float32" if nom in ("mkt_part_injectable", "mkt_hhi_titulaires") else "int32")
+        # Parts et concentration en décimal (un entier tronquerait une part de 60 % à 0) ; comptes en entier.
+        decimal = nom.startswith("mkt_part_") or nom == "mkt_hhi_titulaires"
+        table[nom] = matrice.ravel().round(4).astype("float32") if decimal else matrice.ravel().astype("int32")
 
     # Demande mensuelle (Medic'AM, 2015 à 06/2026) : niveau, tendance et saison, sur les semestres déjà publiés
     C, presentes, mois_c = matrice_conso(mensuelle, tout)
@@ -666,6 +668,8 @@ def controler(table, avec, evenements, tout, C, presentes, mois_c):
         verifier(f"{nom} au mois {t0} ne lit rien de postérieur", np.array_equal(complet[nom], partiel[nom]), "valeur différente")
     formes = list(FORMES) + ["mkt_part_injectable"]
     verifier("parts de formes dans [0, 1]", table[formes].apply(lambda c: c.between(0, 1)).all().all(), "hors [0, 1]")
+    verifier("parts de formes non tronquées (des valeurs strictement entre 0 et 1)",
+             all(((table[f] > 0) & (table[f] < 1)).any() for f in formes), "parts réduites à 0 ou 1")
     verifier("age_substance_ans dans [0, 100] et croissant dans le temps",
              table["age_substance_ans"].between(0, 100).all()
              and (table.groupby("atc5")["age_substance_ans"].diff().dropna() >= -1e-3).all(), "incohérent")
