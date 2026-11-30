@@ -1,0 +1,122 @@
+[
+ {
+  "table": "shortage_events",
+  "nom": "Épisodes de pénurie (7 pays)",
+  "ligne": "un épisode de pénurie d'une présentation dans un pays",
+  "cles": "pays, id_episode ; atc5",
+  "lignes": 72565,
+  "colonnes": 25,
+  "manquants": 15.4,
+  "types": {
+   "nombres": 2,
+   "catégories / texte": 12,
+   "dates": 4,
+   "oui / non": 7
+  }
+ },
+ {
+  "table": "ansm_signalements",
+  "nom": "Signalements ANSM (France)",
+  "ligne": "un signalement de rupture ou de risque par un laboratoire",
+  "cles": "cis, cip13, atc5",
+  "lignes": 22501,
+  "colonnes": 11,
+  "manquants": 3.6,
+  "types": {
+   "nombres": 1,
+   "catégories / texte": 8,
+   "dates": 1,
+   "oui / non": 1
+  }
+ },
+ {
+  "table": "ansm_declarations",
+  "nom": "Déclarations ANSM (gravité, cause)",
+  "ligne": "une déclaration avec sa gravité et sa cause",
+  "cles": "cis, atc5",
+  "lignes": 12465,
+  "colonnes": 19,
+  "manquants": 0.1,
+  "types": {
+   "nombres": 2,
+   "catégories / texte": 6,
+   "dates": 2,
+   "oui / non": 9
+  }
+ },
+ {
+  "table": "bdpm_specialites",
+  "nom": "Médicaments commercialisés (BDPM)",
+  "ligne": "un médicament (code CIS)",
+  "cles": "cis",
+  "lignes": 15883,
+  "colonnes": 12,
+  "manquants": 14.3,
+  "types": {
+   "nombres": 0,
+   "catégories / texte": 11,
+   "dates": 1,
+   "oui / non": 0
+  }
+ },
+ {
+  "table": "bdpm_presentations",
+  "nom": "Présentations (BDPM)",
+  "ligne": "une boîte vendue (code CIP13)",
+  "cles": "cip13 ; cis",
+  "lignes": 20923,
+  "colonnes": 13,
+  "manquants": 18.5,
+  "types": {
+   "nombres": 3,
+   "catégories / texte": 9,
+   "dates": 1,
+   "oui / non": 0
+  }
+ },
+ {
+  "table": "consommation",
+  "nom": "Ventes remboursées (Assurance maladie)",
+  "ligne": "une substance une année",
+  "cles": "atc5, annee",
+  "lignes": 8045,
+  "colonnes": 5,
+  "manquants": 0.0,
+  "types": {
+   "nombres": 4,
+   "catégories / texte": 1,
+   "dates": 0,
+   "oui / non": 0
+  }
+ },
+ {
+  "table": "atc",
+  "nom": "Classification ATC (OMS)",
+  "ligne": "un code de substance et ses classes",
+  "cles": "atc5",
+  "lignes": 1333,
+  "colonnes": 10,
+  "manquants": 0.0,
+  "types": {
+   "nombres": 0,
+   "catégories / texte": 10,
+   "dates": 0,
+   "oui / non": 0
+  }
+ },
+ {
+  "table": "panel_fr",
+  "nom": "Panel d'apprentissage (France)",
+  "ligne": "une substance un mois",
+  "cles": "atc5, mois",
+  "lignes": 58410,
+  "colonnes": 60,
+  "manquants": 0.0,
+  "types": {
+   "nombres": 56,
+   "catégories / texte": 3,
+   "dates": 1,
+   "oui / non": 0
+  }
+ }
+]

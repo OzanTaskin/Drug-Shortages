@@ -1,78 +1,76 @@
-:root {
-  --page: #f9f9f7;
-  --surface: #fcfcfb;
-  --ink: #0b0b0b;
-  --ink-2: #52514e;
-  --muted: #898781;
-  --hairline: #e1e0d9;
-  --border: rgba(11, 11, 11, 0.10);
-  --accent: #2a78d6;
-  --warn-bg: #fff6e5;
-  --warn-ink: #7a4b00;
-}
+/* Style inspiré des règles d'Apple (skill apple-design) : fond gris clair, cartes blanches sans bordure,
+   police système, un seul accent bleu pour l'interface ; les couleurs des pays restent dans les graphiques.
+   Contrastes : texte #1d1d1f 16,8:1 ; secondaire #6e6e73 5,1:1 (4,7:1 sur le fond) ; accent #0071e3 4,7:1. */
+:root{--fond:#f5f5f7;--carte:#fff;--texte:#1d1d1f;--texte2:#6e6e73;--separateur:#d2d2d7;--filet:#e5e5ea;
+  --accent:#0071e3;--rayon:18px;--ombre:0 1px 2px rgba(0,0,0,.04),0 6px 24px rgba(0,0,0,.05)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:var(--texte);
+  font:15px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.page{max-width:1280px;margin:0 auto}
 
-* { box-sizing: border-box; }
+/* En-tête : grand titre, rien d'autre */
+.entete{padding:36px 32px 8px}
+.entete h1{margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em;line-height:1.1}
+.sous-titre{margin:6px 0 0;color:var(--texte2);font-size:15px}
+.definition{margin:14px 0 0;color:var(--texte2);font-size:14px}
+.definition b{color:var(--texte);font-weight:600}
 
-body {
-  margin: 0;
-  background: var(--page);
-  color: var(--ink);
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-  font-size: 14px;
-  line-height: 1.45;
-}
+/* Barre de filtres : une carte, contrôles groupés */
+.filtres{display:flex;gap:28px;align-items:flex-end;flex-wrap:wrap;margin:18px 32px 0;padding:16px 20px;
+  background:var(--carte);border-radius:var(--rayon);box-shadow:var(--ombre)}
+.filtres label{font-size:12px;font-weight:600;color:var(--texte2);display:block;margin-bottom:6px;text-transform:none}
+#pays{display:flex;flex-wrap:wrap;gap:6px}
+#pays label{display:inline-flex;align-items:center;gap:6px;margin:0;padding:6px 12px;min-height:32px;border-radius:999px;
+  border:1px solid var(--separateur);background:#fff;color:var(--texte);font-size:13px;font-weight:500;cursor:pointer}
+#pays label:has(input:not(:checked)){color:var(--texte2);background:var(--fond);border-color:transparent}
+#pays input{accent-color:var(--accent);margin:0}
 
-.page { max-width: 1320px; margin: 0 auto; padding: 20px 16px 48px; }
+/* Onglets principaux : contrôle segmenté */
+.onglets{margin:22px 32px 0 !important;padding:4px;background:#e8e8ed;border-radius:12px;display:flex;border:none !important}
+.onglet{flex:1;border:none !important;background:transparent !important;border-radius:9px !important;padding:9px 12px !important;
+  min-height:38px;color:var(--texte) !important;font-size:14px;font-weight:500}
+.onglet--actif{background:#fff !important;box-shadow:0 1px 3px rgba(0,0,0,.12);font-weight:600}
 
-header h1 { font-size: 22px; margin: 0 0 4px; font-weight: 650; }
-header p { margin: 0; color: var(--ink-2); max-width: 900px; }
+/* Contenu */
+.contenu{padding:18px 32px 48px}
+.carte{background:var(--carte);border-radius:var(--rayon);box-shadow:var(--ombre);padding:26px 28px}
+h3{margin:0 0 14px;font-size:24px;font-weight:700;letter-spacing:-0.01em}
+h4{margin:22px 0 8px;font-size:17px;font-weight:600}
+.lecture{font-size:15px;color:var(--texte);margin:6px 0 10px}
+.titre-petit{font-weight:600;font-size:13px;color:var(--texte2);margin:10px 0 6px}
 
-.tuiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 16px 0 14px; }
-.tuile { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
-.tuile .valeur { font-size: 22px; font-weight: 650; }
-.tuile .libelle { color: var(--ink-2); font-size: 12.5px; }
+/* Tuiles de chiffres */
+.kpis{display:flex;gap:12px;flex-wrap:wrap;margin:4px 0 16px}
+.kpi{flex:1 1 120px;background:var(--fond);border:none;border-radius:14px;padding:14px 16px}
+.kpi .v{font-size:24px;font-weight:600;letter-spacing:-0.01em;color:var(--texte)}
+.kpi .l{font-size:13px;color:var(--texte2);margin-top:2px}
 
-.onglets { border-bottom: 1px solid var(--hairline) !important; }
-.onglet { padding: 9px 14px !important; border: none !important; background: transparent !important;
-  color: var(--ink-2) !important; font-weight: 500; border-bottom: 2px solid transparent !important; }
-.onglet--actif { color: var(--ink) !important; border-bottom: 2px solid var(--accent) !important; font-weight: 650; }
+/* Colonnes et blocs */
+.colonnes{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.colonnes>.gauche{flex:1.4 1 520px;min-width:0}.colonnes>.droite{flex:1 1 360px;min-width:0}
+.sous{background:var(--fond);border-radius:16px;padding:16px 18px;margin-top:4px}
+.sous .kpi{background:#fff}
 
-.vue { padding-top: 14px; }
-.intro { color: var(--ink-2); margin: 0 0 12px; max-width: 980px; }
-.intro b { color: var(--ink); }
+/* Sous-onglets : contrôle segmenté secondaire */
+.sous-onglets{margin:6px 0 4px !important;padding:3px;background:var(--fond);border-radius:10px;border:none !important;display:flex}
+.sous-onglet{flex:1;border:none !important;background:transparent !important;border-radius:8px !important;padding:7px 10px !important;
+  min-height:32px;font-size:13px;color:var(--texte) !important}
+.sous-onglet--actif{background:#fff !important;box-shadow:0 1px 2px rgba(0,0,0,.1);font-weight:600}
+.panneau{padding:18px 0 4px}
 
-.filtres { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-end; background: var(--surface);
-  border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; margin-bottom: 12px; }
-.filtre label.titre { display: block; font-size: 12px; color: var(--muted); font-weight: 600;
-  text-transform: uppercase; letter-spacing: .03em; margin-bottom: 4px; }
-.filtre .dash-radioitems label, .filtre .dash-checklist label { margin-right: 12px; }
-.filtre-large { flex: 1 1 320px; min-width: 260px; }
+/* Tableaux */
+.tableau{border-collapse:collapse;width:100%;font-size:14px}
+.tableau th{text-align:left;border-bottom:1px solid var(--separateur);padding:8px 10px;color:var(--texte2);font-weight:600;font-size:13px}
+.tableau td{border-bottom:1px solid var(--filet);padding:8px 10px;vertical-align:top}
+.tableau .nombre,.tableau td.nombre{text-align:right;font-variant-numeric:tabular-nums}
+.tableau.grand{font-size:15px}
 
-.carte { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; margin-bottom: 12px; min-width: 0; }
-.carte h3 { font-size: 15px; margin: 0 0 2px; font-weight: 650; }
-.carte .sous-titre { color: var(--ink-2); font-size: 12.5px; margin: 0 0 6px; }
-.lecture { font-size: 12.5px; color: var(--ink-2); margin-top: 4px; }
-.lecture summary { cursor: pointer; color: var(--accent); }
+/* Contrôles Dash */
+.Select-control,.dash-dropdown .Select-control{border-radius:10px !important;border-color:var(--separateur) !important;min-height:36px}
+input[type=radio]{accent-color:var(--accent)}
+label{font-size:14px}
 
-.grille-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
-.grille-3-2 { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 12px; }
-@media (max-width: 900px) { .grille-2, .grille-3-2 { grid-template-columns: minmax(0, 1fr); } }
-
-.avertissement { background: var(--warn-bg); color: var(--warn-ink); border-radius: 6px; padding: 7px 10px;
-  font-size: 12.5px; margin: 6px 0; }
-.badge { display: inline-block; border-radius: 999px; padding: 2px 9px; font-size: 12px; margin-right: 6px;
-  border: 1px solid var(--border); background: var(--page); }
-.badge.fort { background: #fde8e8; border-color: #f3b4b4; color: #8a1c1c; }
-
-.profil dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 6px 0 10px; }
-.profil dt { color: var(--ink-2); }
-.profil dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
-
-.dash-table-container .dash-spreadsheet-container .dash-spreadsheet-inner td,
-.dash-table-container .dash-spreadsheet-container .dash-spreadsheet-inner th { font-family: system-ui, -apple-system, "Segoe UI", sans-serif !important; font-size: 13px; }
-
-footer { color: var(--muted); font-size: 12px; margin-top: 24px; }
-
-.tableau { border-collapse: collapse; width: 100%; font-size: 13px; }
-.tableau th, .tableau td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--hairline); }
-.tableau th { color: var(--muted); font-weight: 600; text-transform: uppercase; font-size: 11.5px; letter-spacing: .03em; }
+@media (max-width:760px){.entete,.contenu{padding-left:16px;padding-right:16px}.filtres,.onglets{margin-left:16px;margin-right:16px}
+  .onglets{flex-wrap:wrap}.entete h1{font-size:28px}}
+@media (prefers-reduced-motion:reduce){*{transition:none !important}}

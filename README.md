@@ -9,7 +9,8 @@ les méthodes vues en cours.
 | **README.md** (ce fichier) | le projet en bref, les questions, comment lancer le code |
 | [livrables/synthese/build/Synthese-DALAS.pdf](livrables/synthese/build/Synthese-DALAS.pdf) | **la synthèse de l'avancement** : questions, dataset, résultats, prochaines étapes |
 | [livrables/livrable1/build/Rapport-DALAS-Deliverable1.pdf](livrables/livrable1/build/Rapport-DALAS-Deliverable1.pdf) | le rapport du livrable 1 (2 pages) |
-| [dashboard/README.md](dashboard/README.md) | **le dashboard du livrable 2** : lancement en trois commandes, onze vues |
+| [dashboard/README.md](dashboard/README.md) | **le dashboard du livrable 2** (Dash) : lancement en une ligne, cinq onglets qui suivent le cours d'analyse exploratoire |
+| [livrables/livrable2/dashboard_DALAS.zip](livrables/livrable2/dashboard_DALAS.zip) | **le livrable 2 à rendre** : le dashboard et ses données dans un zip autonome (`python3 lancer.py`) |
 | [livrables/livrable2/presentation/](livrables/livrable2/presentation/LISEZMOI.md) | la présentation du dashboard (HTML, ouvrir `index.html`) |
 | [dataset/DICTIONNAIRE.md](dataset/DICTIONNAIRE.md) | **le dictionnaire des données** : chaque table, chaque colonne |
 | [dataset/EXPLICATIONS.md](dataset/EXPLICATIONS.md) | chaque source, chaque table, chaque choix, et pourquoi |
@@ -57,9 +58,11 @@ cd dataset
 ../.venv/bin/python -m analyse.faisabilite   # études chiffrées sur panel_fr
 ```
 
-- **Dashboard (livrable 2)** : depuis la racine, `.venv/bin/python dashboard/app.py`, puis http://127.0.0.1:8050. Il
-  ne lit que `dashboard/donnees/` (voir [dashboard/README.md](dashboard/README.md)) ; après une mise à jour du dataset,
-  `.venv/bin/python dashboard/construire_donnees.py` reconstruit ces tables.
+- **Dashboard (livrable 2)** : `python3 dashboard/lancer.py` (Windows : `python dashboard/lancer.py`), puis
+  http://127.0.0.1:8050. Le lanceur crée son environnement et installe les dépendances la première fois. Le dashboard ne
+  lit que `dashboard/donnees/` (voir [dashboard/README.md](dashboard/README.md)) ; après une mise à jour du dataset,
+  `.venv/bin/python dashboard/construire_donnees.py` puis `.venv/bin/python dashboard/preparer_donnees.py`
+  reconstruisent ces tables.
 - Étapes isolées : `python -m collecte data_ansm`, `python -m nettoyage ansm_declarations controles panel`.
 - La collecte peut être relancée : les fichiers déjà présents ne sont pas retéléchargés. Fin de la collecte et début du
   nettoyage : chaque fichier brut est comparé à son empreinte. Un fichier modifié, abîmé ou manquant arrête tout.
@@ -80,9 +83,9 @@ dataset/
 ├── collecte/             niveau 1 : un script par source, empreintes, vérification
 ├── nettoyage/            niveaux 2 et 3 : une étape par fichier, contrôles, panel.py et schema_panel.py
 └── analyse/              description, diagnostics, faisabilité, comparaison de modèles
-dashboard/                livrable 2 : app.py (vues d'exploration), prediction.py (vues de prédiction), donnees/
+dashboard/                livrable 2 : app.py (Dash), lancer.py, construire_donnees.py puis preparer_donnees.py, donnees/
 livrables/
 ├── synthese/             synthèse de l'avancement (LaTeX ; PDF dans build/)
 ├── livrable1/            rapport du livrable 1 (LaTeX ; PDF dans build/)
-└── livrable2/            plan du dashboard et présentation HTML
+└── livrable2/            zip du dashboard à rendre, plan, présentation HTML, briefs Codex
 ```
