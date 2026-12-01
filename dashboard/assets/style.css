@@ -1,76 +1,100 @@
-/* Style inspiré des règles d'Apple (skill apple-design) : fond gris clair, cartes blanches sans bordure,
-   police système, un seul accent bleu pour l'interface ; les couleurs des pays restent dans les graphiques.
-   Contrastes : texte #1d1d1f 16,8:1 ; secondaire #6e6e73 5,1:1 (4,7:1 sur le fond) ; accent #0071e3 4,7:1. */
-:root{--fond:#f5f5f7;--carte:#fff;--texte:#1d1d1f;--texte2:#6e6e73;--separateur:#d2d2d7;--filet:#e5e5ea;
-  --accent:#0071e3;--rayon:18px;--ombre:0 1px 2px rgba(0,0,0,.04),0 6px 24px rgba(0,0,0,.05)}
+/* Thème sombre épuré (skills apple-design et dataviz). Contrastes calculés sur la carte #232325 :
+   texte #f5f5f7 14,4:1 ; secondaire #a1a1a6 6,1:1 ; accent #5b9bf0 5,5:1 ; signal #ff6b6b 5,7:1.
+   Les couleurs des pays ne servent qu'aux graphiques ; l'interface n'a qu'un accent. */
+:root{--fond:#161618;--carte:#232325;--tuile:#2c2c2e;--texte:#f5f5f7;--texte2:#a1a1a6;--filet:#38383a;
+  --accent:#5b9bf0;--signal:#ff6b6b;--rayon:16px;--espace:24px;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:var(--fond);color:var(--texte);
+html,body{background:var(--fond)}
+body{margin:0;color:var(--texte);
   font:15px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
   -webkit-font-smoothing:antialiased}
-.page{max-width:1280px;margin:0 auto}
+.page{max-width:1240px;margin:0 auto;padding:0 32px 56px}
 
-/* En-tête : grand titre, rien d'autre */
-.entete{padding:36px 32px 8px}
-.entete h1{margin:0;font-size:34px;font-weight:700;letter-spacing:-0.02em;line-height:1.1}
+/* En-tête */
+.entete{padding:40px 0 4px}
+.entete h1{margin:0;font-size:32px;font-weight:700;letter-spacing:-0.02em;line-height:1.1}
 .sous-titre{margin:6px 0 0;color:var(--texte2);font-size:15px}
-.definition{margin:14px 0 0;color:var(--texte2);font-size:14px}
+.definition{margin:12px 0 0;color:var(--texte2);font-size:14px}
 .definition b{color:var(--texte);font-weight:600}
 
-/* Barre de filtres : une carte, contrôles groupés */
-.filtres{display:flex;gap:28px;align-items:flex-end;flex-wrap:wrap;margin:18px 32px 0;padding:16px 20px;
-  background:var(--carte);border-radius:var(--rayon);box-shadow:var(--ombre)}
-.filtres label{font-size:12px;font-weight:600;color:var(--texte2);display:block;margin-bottom:6px;text-transform:none}
-#pays{display:flex;flex-wrap:wrap;gap:6px}
-#pays label{display:inline-flex;align-items:center;gap:6px;margin:0;padding:6px 12px;min-height:32px;border-radius:999px;
-  border:1px solid var(--separateur);background:#fff;color:var(--texte);font-size:13px;font-weight:500;cursor:pointer}
-#pays label:has(input:not(:checked)){color:var(--texte2);background:var(--fond);border-color:transparent}
+/* Barre de filtres */
+.filtres{display:flex;gap:20px 32px;align-items:flex-start;flex-wrap:wrap;margin-top:24px;padding:18px 22px;
+  background:var(--carte);border-radius:var(--rayon)}
+.filtres label{font-size:12px;font-weight:600;color:var(--texte2);display:block;margin-bottom:8px}
+#pays{display:flex;flex-wrap:wrap;gap:8px}
+#pays label{display:inline-flex;align-items:center;gap:8px;margin:0;padding:6px 14px;min-height:34px;border-radius:999px;
+  background:var(--tuile);color:var(--texte);font-size:13px;font-weight:500;cursor:pointer}
+#pays label:has(input:not(:checked)){color:var(--texte2);background:transparent;box-shadow:inset 0 0 0 1px var(--filet)}
 #pays input{accent-color:var(--accent);margin:0}
 
-/* Onglets principaux : contrôle segmenté */
-.onglets{margin:22px 32px 0 !important;padding:4px;background:#e8e8ed;border-radius:12px;display:flex;border:none !important}
-.onglet{flex:1;border:none !important;background:transparent !important;border-radius:9px !important;padding:9px 12px !important;
-  min-height:38px;color:var(--texte) !important;font-size:14px;font-weight:500}
-.onglet--actif{background:#fff !important;box-shadow:0 1px 3px rgba(0,0,0,.12);font-weight:600}
+/* Onglets : contrôle segmenté */
+.onglets{margin-top:20px !important;padding:4px;background:var(--carte);border-radius:12px;display:flex;border:none !important}
+.onglet{flex:1;border:none !important;background:transparent !important;border-radius:9px !important;padding:10px 12px !important;
+  min-height:40px;color:var(--texte2) !important;font-size:14px;font-weight:500}
+.onglet--actif{background:var(--tuile) !important;color:var(--texte) !important;font-weight:600}
 
-/* Contenu */
-.contenu{padding:18px 32px 48px}
-.carte{background:var(--carte);border-radius:var(--rayon);box-shadow:var(--ombre);padding:26px 28px}
-h3{margin:0 0 14px;font-size:24px;font-weight:700;letter-spacing:-0.01em}
-h4{margin:22px 0 8px;font-size:17px;font-weight:600}
-.lecture{font-size:15px;color:var(--texte);margin:6px 0 10px}
-.titre-petit{font-weight:600;font-size:13px;color:var(--texte2);margin:10px 0 6px}
+/* Contenu : une suite de blocs aérés */
+.contenu{padding-top:var(--espace)}
+.bloc{background:var(--carte);border-radius:var(--rayon);padding:26px 28px;margin-bottom:var(--espace)}
+.titre-section{margin:0 0 14px;font-size:18px;font-weight:600;letter-spacing:-0.01em}
+.entete-section{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.entete-section .titre-section{margin:0}
+.selecteur{width:340px;max-width:100%}
+h4{margin:24px 0 10px;font-size:17px;font-weight:600}
+.lecture{font-size:15px;color:var(--texte);margin:4px 0 12px}
+.titre-petit{font-weight:600;font-size:13px;color:var(--texte2);margin:12px 0 8px}
+.secondaire{color:var(--texte2)}
 
-/* Tuiles de chiffres */
-.kpis{display:flex;gap:12px;flex-wrap:wrap;margin:4px 0 16px}
-.kpi{flex:1 1 120px;background:var(--fond);border:none;border-radius:14px;padding:14px 16px}
-.kpi .v{font-size:24px;font-weight:600;letter-spacing:-0.01em;color:var(--texte)}
-.kpi .l{font-size:13px;color:var(--texte2);margin-top:2px}
+/* Tuiles : libellé au-dessus, grande valeur, grille régulière */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:0 0 20px}
+.kpis-4{grid-template-columns:repeat(4,1fr)}
+.kpi{background:var(--tuile);border-radius:14px;padding:16px 18px;min-height:88px}
+.kpi .l{font-size:14px;color:var(--texte2)}
+.kpi .v{font-size:28px;font-weight:600;letter-spacing:-0.01em;margin-top:4px;line-height:1.15}
 
-/* Colonnes et blocs */
-.colonnes{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
-.colonnes>.gauche{flex:1.4 1 520px;min-width:0}.colonnes>.droite{flex:1 1 360px;min-width:0}
-.sous{background:var(--fond);border-radius:16px;padding:16px 18px;margin-top:4px}
-.sous .kpi{background:#fff}
+/* Deux colonnes égales */
+.colonnes{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.colonnes>*{min-width:0}
+.sous{background:var(--tuile);border-radius:14px;padding:18px 20px}
+.sous .kpi{background:var(--carte)}
+.sous .kpis{grid-template-columns:1fr 1fr}
 
-/* Sous-onglets : contrôle segmenté secondaire */
-.sous-onglets{margin:6px 0 4px !important;padding:3px;background:var(--fond);border-radius:10px;border:none !important;display:flex}
-.sous-onglet{flex:1;border:none !important;background:transparent !important;border-radius:8px !important;padding:7px 10px !important;
-  min-height:32px;font-size:13px;color:var(--texte) !important}
-.sous-onglet--actif{background:#fff !important;box-shadow:0 1px 2px rgba(0,0,0,.1);font-weight:600}
-.panneau{padding:18px 0 4px}
+/* Sous-onglets */
+.sous-onglets{margin:0 0 6px !important;padding:3px;background:var(--tuile);border-radius:10px;border:none !important;display:flex}
+.sous-onglet{flex:1;border:none !important;background:transparent !important;border-radius:8px !important;padding:8px 10px !important;
+  min-height:34px;font-size:13px;color:var(--texte2) !important}
+.sous-onglet--actif{background:var(--carte) !important;color:var(--texte) !important;font-weight:600}
+.panneau{padding:20px 0 2px}
 
 /* Tableaux */
 .tableau{border-collapse:collapse;width:100%;font-size:14px}
-.tableau th{text-align:left;border-bottom:1px solid var(--separateur);padding:8px 10px;color:var(--texte2);font-weight:600;font-size:13px}
-.tableau td{border-bottom:1px solid var(--filet);padding:8px 10px;vertical-align:top}
-.tableau .nombre,.tableau td.nombre{text-align:right;font-variant-numeric:tabular-nums}
+.tableau th{text-align:left;border-bottom:1px solid var(--filet);padding:10px 12px;color:var(--texte2);font-weight:500;font-size:13px}
+.tableau td{border-bottom:1px solid var(--filet);padding:10px 12px;vertical-align:middle}
+.tableau tr:last-child td{border-bottom:none}
+.tableau .nombre,.tableau td.nombre{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tableau.grand{font-size:15px}
+.nom-colonne{font-weight:500}
+.defilant{max-height:420px;overflow-y:auto;border-radius:12px}
+.barre{height:8px;background:var(--tuile);border-radius:999px;min-width:120px;overflow:hidden}
+.barre-pleine{height:100%;background:var(--signal);border-radius:999px}
 
-/* Contrôles Dash */
-.Select-control,.dash-dropdown .Select-control{border-radius:10px !important;border-color:var(--separateur) !important;min-height:36px}
-input[type=radio]{accent-color:var(--accent)}
+/* Contrôles Dash en sombre */
+.dash-dropdown,.Select-control,.dash-dropdown .Select-control{background:var(--tuile) !important;border-color:var(--filet) !important;
+  color:var(--texte) !important;border-radius:10px !important}
+.Select-menu-outer,.Select-menu,.VirtualizedSelectOption{background:var(--tuile) !important;color:var(--texte) !important}
+.VirtualizedSelectFocusedOption{background:#3a3a3c !important}
+.Select-value-label,.Select-placeholder,.Select input{color:var(--texte) !important}
+input[type=radio],input[type=checkbox]{accent-color:var(--accent)}
 label{font-size:14px}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#3a3a3c;border-radius:10px}
 
-@media (max-width:760px){.entete,.contenu{padding-left:16px;padding-right:16px}.filtres,.onglets{margin-left:16px;margin-right:16px}
-  .onglets{flex-wrap:wrap}.entete h1{font-size:28px}}
+@media (max-width:900px){.colonnes{grid-template-columns:1fr}.kpis-4{grid-template-columns:1fr 1fr}.page{padding:0 16px 40px}
+  .onglets{flex-wrap:wrap}.entete h1{font-size:26px}.bloc{padding:20px 18px}}
 @media (prefers-reduced-motion:reduce){*{transition:none !important}}
+.kpis-6{grid-template-columns:repeat(6,1fr)}
+label,.dash-radioitems,.dash-checklist{color:var(--texte)}
+.filtres label{color:var(--texte2)}
+@media (max-width:900px){.kpis-6{grid-template-columns:repeat(3,1fr)}}
+/* Dash 4 : listes d'options (boutons radio, cases) en sombre */
+.dash-options-list-option,.dash-options-list-option span,.dash-options-list-option-text{color:var(--texte) !important}
+.dash-options-list{gap:4px 18px}

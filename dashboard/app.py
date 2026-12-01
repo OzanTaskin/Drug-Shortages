@@ -22,8 +22,8 @@ NOMS = {"FR": "France", "IT": "Italie", "DE": "Allemagne", "NO": "Norvège", "SE
 ISO3 = {"FR": "FRA", "IT": "ITA", "DE": "DEU", "NO": "NOR", "SE": "SWE", "CZ": "CZE", "SK": "SVK"}
 POPULATION = {"FR": 68.4, "IT": 59.0, "DE": 83.5, "NO": 5.55, "SE": 10.55, "CZ": 10.9, "SK": 5.42}  # millions, 2024
 # Un pays = une couleur, la même partout (palette lisible aussi en cas de daltonisme)
-COULEURS = {"FR": "#0072B2", "SE": "#D55E00", "IT": "#009E73", "CZ": "#E69F00", "SK": "#CC79A7",
-            "NO": "#56B4E9", "DE": "#6A3D9A"}
+COULEURS = {"FR": "#3987e5", "IT": "#d95926", "DE": "#199e70", "NO": "#c98500", "SE": "#d55181",
+            "CZ": "#0ca30c", "SK": "#9085e9"}   # palette sombre du skill dataviz, validée sur le fond #232325
 SOURCES = {
     "FR": "Signalements des laboratoires à l'ANSM (2019-2025). Les durées viennent de la page publique de l'ANSM, "
           "connue par photos archivées.",
@@ -35,18 +35,21 @@ SOURCES = {
     "CZ": "Registre complet de l'agence SÚKL, 2019-2025.",
     "SK": "Registre complet de l'agence ŠÚKL, depuis 04/2019.",
 }
-# Jetons de couleur (skill apple-design, contrastes calculés) : texte 16,8:1, secondaire 5,1:1, accent 4,7:1
-GRIS, ENCRE = "#6e6e73", "#1d1d1f"
-ACCENT = "#0071e3"
+# Thème sombre (skills apple-design et dataviz, contrastes calculés sur la carte #232325) :
+# texte 14,4:1, secondaire 6,1:1, accent 5,5:1, signal 5,7:1
+GRIS, ENCRE = "#a1a1a6", "#f5f5f7"
+ACCENT = "#5b9bf0"
 POLICE = "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
-GRILLE_C = "#e5e5ea"   # grille et axes : filet gris, juste au-dessus du fond
+GRILLE_C = "#38383a"
+SEQ = [[0, "#26364d"], [0.5, "#3d6fb3"], [1, "#86b6ef"]]      # intensité : une seule teinte, du fond vers le bleu clair
+DIV = [[0, "#e66767"], [0.5, "#38383a"], [1, "#3987e5"]]      # corrélations : rouge ↔ gris neutre ↔ bleu
 
 
 def pastille(p):
     """Petit carré à la couleur du pays : l'identité est portée par la marque, jamais par la couleur du texte."""
     return html.Span("■", style={"color": COULEURS[p], "fontSize": "14px"})
 
-NOTE = {"fontSize": "13px", "color": "#6e6e73"}
+NOTE = {"fontSize": "13px", "color": "#a1a1a6"}
 
 DEBUT, FIN = pd.Timestamp("2019-01-01"), pd.Timestamp("2025-12-01")
 TOUS_MOIS = pd.date_range(DEBUT, FIN, freq="MS")
@@ -164,13 +167,13 @@ def dans(df, debut, fin, pays, col="mois"):
 
 def mise_en_page(fig, hauteur, **kw):
     """Style commun (skill dataviz) : grille et axes en filet gris, barres fines à bout arrondi, texte en encre."""
-    options = dict(margin=dict(l=10, r=10, t=10, b=10), paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="white",
+    options = dict(margin=dict(l=10, r=10, t=10, b=10), paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
                    font=dict(color=ENCRE, size=13, family=POLICE), barcornerradius=4, bargap=0.35,
-                   hoverlabel=dict(bgcolor="white", bordercolor=GRILLE_C, font=dict(color=ENCRE, family=POLICE)),
+                   hoverlabel=dict(bgcolor="#232325", bordercolor=GRILLE_C, font=dict(color=ENCRE, family=POLICE)),
                    legend=dict(orientation="h", y=1.08, x=0, font=dict(size=12)))
     options.update(kw)
     fig.update_layout(height=hauteur, **options)
-    if not any(tr.type in ("choropleth", "splom") for tr in fig.data):   # ces graphiques n'ont pas d'axes cartésiens
+    if not any(tr.type == "choropleth" for tr in fig.data):   # ces graphiques n'ont pas d'axes cartésiens
         fig.update_xaxes(gridcolor=GRILLE_C, linecolor=GRILLE_C, zeroline=False)
         fig.update_yaxes(gridcolor=GRILLE_C, linecolor=GRILLE_C, zeroline=False)
     return fig
@@ -221,7 +224,8 @@ def sous_onglets(ident, items):
 
 
 def kpi(valeur, libelle):
-    return html.Div([html.Div(valeur, className="v"), html.Div(libelle, className="l")], className="kpi")
+    """Tuile : libellé en petit au-dessus, valeur en grand."""
+    return html.Div([html.Div(libelle, className="l"), html.Div(valeur, className="v")], className="kpi")
 
 
 def court(texte, n=38):
@@ -247,44 +251,65 @@ def tableau_structure():
 
 
 def fig_types():
-    couleurs = {"nombres": "#2f6f9f", "catégories / texte": "#E69F00", "dates": "#009E73", "oui / non": "#CC79A7"}
+    couleurs = {"nombres": "#5b9bf0", "catégories / texte": "#E69F00", "dates": "#009E73", "oui / non": "#CC79A7"}
     fig = go.Figure()
     for k, c in couleurs.items():
         fig.add_bar(y=[t["nom"] for t in STRUCTURE][::-1], x=[t["types"][k] for t in STRUCTURE][::-1], name=k,
                     orientation="h", marker_color=c, hovertemplate="%{y} : %{x} colonnes " + k + "<extra></extra>")
-    return mise_en_page(fig, 330, barmode="stack", xaxis=dict(title="nombre de colonnes par type", gridcolor="#e6e9ed"),
+    return mise_en_page(fig, 330, barmode="stack", xaxis=dict(title="nombre de colonnes par type", gridcolor="#38383a"),
                         legend=dict(orientation="h", y=-0.2), margin=dict(l=10, r=10, t=10, b=10))
+
+
+PROFILS = json.load(open(DONNEES / "profil.json", encoding="utf-8"))
+OPTIONS_TABLES = [{"label": t["nom"], "value": t["table"]} for t in PROFILS]
 
 
 def vue_apercu():
     return html.Div([
-        html.H3("Vue d'ensemble"),
-        html.Div(id="kpis", className="kpis"),
-        html.Div([
+        html.Section([
+            html.Div([html.H4("Le jeu de données", className="titre-section"),
+                      html.Div(dcc.Dropdown(OPTIONS_TABLES, "shortage_events", id="table-profil", clearable=False),
+                               className="selecteur")], className="entete-section"),
+            html.Div(id="tuiles-profil", className="kpis kpis-4"),
+            html.Div(id="profil-colonnes", className="defilant"),
+        ], className="bloc"),
+        html.Section([
             html.Div([
-                html.H4("Où démarrent les pénuries ?", style={"marginTop": 0}),
-                html.P(id="lecture-carte"),
-                dcc.Graph(id="carte", config={"displayModeBar": False}),
-                html.P("Nouvelles pénuries par mois, en moyenne. Gris : pays non observé. Cliquez un pays.", style=NOTE),
-            ], className="gauche"),
-            html.Div([html.Div(id="fiche-pays")], className="droite"),
-        ], className="colonnes"),
-        html.H4("Quels mois sont observés de façon fiable ?"),
-        dcc.Graph(id="fiabilite", config={"displayModeBar": False}),
-        html.P([html.Span("■ ", style={"color": "#2f6f9f"}), "fiable   ", html.Span("■ ", style={"color": "#c4c9cf"}),
-                "pas de données : laissé vide, jamais compté comme zéro"], style=NOTE),
-    ], className="carte")
+                html.Div([
+                    html.H4("Où démarrent les pénuries ?", className="titre-section"),
+                    html.P(id="lecture-carte", className="lecture"),
+                    dcc.Graph(id="carte", config={"displayModeBar": False}),
+                    html.P("Moyenne mensuelle. Gris : non observé. Cliquez un pays.", style=NOTE),
+                ]),
+                html.Div([html.Div(id="fiche-pays")]),
+            ], className="colonnes"),
+        ], className="bloc"),
+        html.Section([
+            html.H4("Quels mois sont observés de façon fiable ?", className="titre-section"),
+            dcc.Graph(id="fiabilite", config={"displayModeBar": False}),
+            html.P([html.Span("■ ", style={"color": "#5b9bf0"}), "fiable   ", html.Span("■ ", style={"color": "#48484a"}),
+                    "pas de données : laissé vide, jamais compté comme zéro"], style=NOTE),
+        ], className="bloc"),
+    ])
 
 
-@app.callback(Output("kpis", "children"), Input("debut", "value"), Input("fin", "value"), Input("pays", "value"))
-def fig_kpis(debut, fin, pays):
-    d0, d1 = bornes(debut, fin)
-    d = DEB[DEB["mois"].between(d0, d1) & DEB["pays"].isin(pays or [])].merge(OK_FLUX, on=["pays", "mois"])
-    dur = DUR[DUR["debut"].between(d0, d1) & DUR["pays"].isin(pays or [])]
-    observes = FLUX[FLUX["mois"].between(d0, d1) & FLUX["ok"] & FLUX["pays"].isin(pays or [])]["pays"].nunique()
-    return [kpi(str(observes), "pays observés sur la période"), kpi(fmt(d["atc5"].nunique()), "substances touchées"),
-            kpi(fmt(len(d)), "nouvelles pénuries (substance × mois)"),
-            kpi(f"{dur['duree_j'].median():.0f} jours" if len(dur) else "—", "durée médiane d'une pénurie")]
+@app.callback(Output("tuiles-profil", "children"), Output("profil-colonnes", "children"), Input("table-profil", "value"))
+def profil_table(table):
+    t = next(x for x in PROFILS if x["table"] == table)
+    tuiles = [kpi(fmt(t["lignes"]), "Lignes"), kpi(str(t["colonnes"]), "Colonnes"),
+              kpi(f"{t['part_manquants']:.1f} %", "Valeurs manquantes"),
+              kpi(fmt(t["doublons"]), "Doublons")]
+    haut = max([c["manquant"] for c in t["profil"]] + [1])
+    lignes = [html.Tr([
+        html.Td(c["colonne"], className="nom-colonne"), html.Td(c["type"], className="secondaire"),
+        html.Td(c["resume"]),
+        html.Td(html.Div(html.Div(style={"width": f"{min(100, 100 * c['manquant'] / haut):.0f}%"},
+                                  className="barre-pleine" if c["manquant"] > 0 else ""), className="barre")),
+        html.Td(f"{c['manquant']:.1f} %", className="nombre")]) for c in t["profil"]]
+    tableau = html.Table([html.Thead(html.Tr([html.Th("Colonne"), html.Th("Type"), html.Th("Min / moy / max"),
+                                              html.Th("% manquant"), html.Th("")])),
+                          html.Tbody(lignes)], className="tableau profil")
+    return tuiles, tableau
 
 
 @app.callback(Output("carte", "figure"), Output("lecture-carte", "children"),
@@ -296,17 +321,18 @@ def fig_carte(debut, fin, pays):
     absents = [p for p in PAYS if p not in val.index]
     fig = go.Figure()
     fig.add_choropleth(locations=[ISO3[p] for p in absents], z=[0] * len(absents),
-                       colorscale=[[0, "#c9c8c1"], [1, "#c9c8c1"]], showscale=False, marker_line_color="white",
+                       colorscale=[[0, "#3a3a3c"], [1, "#3a3a3c"]], showscale=False, marker_line_color="#232325",
                        text=[f"{NOMS[p]} : non observé sur la période" for p in absents], hoverinfo="text")
     unite = "nouvelles pénuries par mois"
     fig.add_choropleth(locations=[ISO3[p] for p in val.index], z=val.values, customdata=list(val.index),
-                       colorscale="Blues", zmin=0, marker_line_color="white", marker_line_width=1,
+                       colorscale=SEQ, zmin=0, marker_line_color="#232325", marker_line_width=1,
                        colorbar=dict(title=dict(text=unite, side="right"), thickness=10, len=0.7),
                        text=[f"<b>{NOMS[p]}</b><br>{moy[p]:.0f} nouvelles pénuries par mois en moyenne" for p in val.index],
                        hoverinfo="text")
-    fig.update_geos(scope="europe", projection_type="natural earth", showcountries=True, countrycolor="white",
-                    showland=True, landcolor="#f3f2ee", showframe=False, showcoastlines=False,
-                    lataxis_range=[36, 71], lonaxis_range=[-12, 32])
+    fig.update_geos(scope="europe", projection_type="natural earth", showcountries=True, countrycolor="#232325",
+                    showland=True, landcolor="#2c2c2e", showframe=False, showcoastlines=False,
+                    lataxis_range=[36, 71], lonaxis_range=[-12, 32], bgcolor="rgba(0,0,0,0)",
+                    showocean=False, showlakes=False)
     mise_en_page(fig, 440, margin=dict(l=0, r=0, t=0, b=0))
     if len(val):
         haut, bas = val.idxmax(), val.idxmin()
@@ -366,7 +392,6 @@ TITRES_UNI = {"duree": "durée d'une pénurie (jours)", "boites_2024": "boîtes 
 
 def vue_distributions():
     return html.Div([
-        html.H3("Distributions", title="une variable à la fois"),
         html.Div([
             html.Div([html.Label("Variable"), dcc.Dropdown([{"label": v, "value": k} for k, v in VARS_DISTRIB.items()],
                                                            "duree", id="var-uni", clearable=False)],
@@ -375,7 +400,7 @@ def vue_distributions():
                 [{"label": " logarithmique", "value": "log"}, {"label": " linéaire", "value": "lin"}],
                 "log", id="echelle-uni", inline=True)], style={"flex": "1 1 220px"}),
         ], style={"display": "flex", "gap": "18px", "flexWrap": "wrap", "marginBottom": "6px"}),
-        html.Div(id="tuiles-uni", className="kpis"),
+        html.Div(id="tuiles-uni", className="kpis kpis-6"),
         sous_onglets("onglets-uni", [
             ("forme", "Forme", [html.P(id="lecture-uni", className="lecture"),
                                 dcc.Graph(id="forme-uni", config={"displayModeBar": False}),
@@ -398,7 +423,7 @@ def vue_distributions():
                                               html.P("Une valeur extrême peut être exacte : signalée, jamais supprimée.",
                                                      style=NOTE)]),
         ]),
-    ], className="carte")
+    ], className="bloc")
 
 
 def valeurs_uni(var, debut, fin, pays):
@@ -483,29 +508,29 @@ def fig_uni(var, ech, debut, fin, pays, actif):
 
     tuiles = [kpi(nombre(st["med"]) + unite, "médiane"), kpi(nombre(st["moy"]) + unite, "moyenne"),
               kpi(nombre(st["mode"]) + unite, "mode"), kpi(nombre(st["ecart"]) + unite, "écart-type"),
-              kpi(f"{nombre(st['q1'])} – {nombre(st['q3'])}{unite}", "50 % du milieu (Q1 – Q3)"),
-              kpi(f"{st['asym']:.1f}", "asymétrie"), kpi(fmt(st["n"]), "observations")]
+              kpi(f"{nombre(st['q1'])} – {nombre(st['q3'])}{unite}", "Q1 – Q3"),
+              kpi(f"{st['asym']:.1f}", "asymétrie")]
 
     # Forme : histogramme + boîte au-dessus, médiane et moyenne marquées
     forme = make_subplots(rows=2, cols=1, shared_xaxes=True, row_heights=[0.16, 0.84], vertical_spacing=0.03)
-    forme.add_box(x=t["x"], marker_color="#2f6f9f", boxpoints=False, showlegend=False, row=1, col=1,
+    forme.add_box(x=t["x"], marker_color="#5b9bf0", boxpoints=False, showlegend=False, row=1, col=1,
                   hoverinfo="skip", line=dict(width=1.5))
-    forme.add_histogram(x=t["x"], nbinsx=45, marker_color="#2f6f9f", opacity=0.85, showlegend=False, row=2, col=1,
+    forme.add_histogram(x=t["x"], nbinsx=45, marker_color="#5b9bf0", opacity=0.85, showlegend=False, row=2, col=1,
                         hovertemplate="%{y} observations<extra></extra>")
     for val, c, nom in [(st["med"], ENCRE, "médiane"), (st["moy"], CRIT, "moyenne")]:
         forme.add_vline(x=ax(val), line=dict(color=c, width=2), row=2, col=1)
         forme.add_annotation(x=ax(val), y=1, yref="y2 domain", text=f"{nom} {nombre(val)}{unite}", showarrow=False,
                              xanchor="left" if nom == "moyenne" else "right", xshift=4 if nom == "moyenne" else -4,
-                             font=dict(color=ENCRE, size=12), bgcolor="rgba(255,255,255,0.8)")
+                             font=dict(color=ENCRE, size=12), bgcolor="rgba(35,35,37,0.85)")
     mise_en_page(forme, 400, margin=dict(l=10, r=10, t=10, b=10))
     forme.update_xaxes(axe, row=2, col=1)
     forme.update_yaxes(title="observations", row=2, col=1)
     forme.update_yaxes(showticklabels=False, row=1, col=1)
     if st["asym"] > 2:
-        lecture = (f"Très asymétrique : la moyenne ({nombre(st['moy'])}{unite}) dépasse nettement la médiane "
+        lecture = (f"{fmt(st['n'])} observations. Très asymétrique : la moyenne ({nombre(st['moy'])}{unite}) dépasse nettement la médiane "
                    f"({nombre(st['med'])}{unite}), tirée par quelques très grandes valeurs.")
     else:
-        lecture = f"Plutôt symétrique : moyenne ({nombre(st['moy'])}) et médiane ({nombre(st['med'])}) proches."
+        lecture = f"{fmt(st['n'])} observations. Plutôt symétrique : moyenne ({nombre(st['moy'])}) et médiane ({nombre(st['med'])}) proches."
 
     # Quelle loi ? normale, log-normale, loi de puissance
     a_log = skew(lv)
@@ -519,18 +544,18 @@ def fig_uni(var, ech, debut, fin, pays, actif):
                          subplot_titles=["Normale ? (valeurs)", "Log-normale ? (log des valeurs)",
                                          "Loi de puissance ? (queue, log-log)"])
     coupe = v[v <= v.quantile(0.99)]
-    lois.add_histogram(x=coupe, histnorm="probability density", nbinsx=40, marker_color="#9fb7cc", showlegend=False,
+    lois.add_histogram(x=coupe, histnorm="probability density", nbinsx=40, marker_color="#4a6a94", showlegend=False,
                        row=1, col=1, hoverinfo="skip")
     gx = np.linspace(coupe.min(), coupe.max(), 200)
     lois.add_scatter(x=gx, y=normale(gx, st["moy"], st["ecart"]), mode="lines", line=dict(color=ENCRE, width=2),
                      showlegend=False, row=1, col=1, hoverinfo="skip")
-    lois.add_histogram(x=lv, histnorm="probability density", nbinsx=30, marker_color="#9fb7cc", showlegend=False,
+    lois.add_histogram(x=lv, histnorm="probability density", nbinsx=30, marker_color="#4a6a94", showlegend=False,
                        row=1, col=2, hoverinfo="skip")
     gl = np.linspace(lv.min(), lv.max(), 200)
     lois.add_scatter(x=gl, y=normale(gl, lv.mean(), lv.std()), mode="lines", line=dict(color=ENCRE, width=2),
                      showlegend=False, row=1, col=2, hoverinfo="skip")
     pas = max(len(pos) // 600, 1)
-    lois.add_scatter(x=pos[::pas], y=ccdf[::pas], mode="markers", marker=dict(color="#9fb7cc", size=6),
+    lois.add_scatter(x=pos[::pas], y=ccdf[::pas], mode="markers", marker=dict(color="#4a6a94", size=6),
                      showlegend=False, row=1, col=3, hovertemplate="%{y:.1%} des valeurs ≥ %{x:,.0f}<extra></extra>")
     if not np.isnan(pente):
         xs = np.array([lx.min(), lx.max()])
@@ -589,7 +614,7 @@ def fig_uni(var, ech, debut, fin, pays, actif):
     tuiles_ext = [kpi(pc(sig), "au-delà de 3 écarts-types"), kpi(pc(sig_log), "au-delà de 3 écarts-types, en log"),
                   kpi(pc(n_iqr), "au-delà de 1,5 écart interquartile")]
     boite = go.Figure()
-    for nom, c, m in (gr if var == "duree" else [(" ", "#2f6f9f", t["x"].notna())]):
+    for nom, c, m in (gr if var == "duree" else [(" ", "#5b9bf0", t["x"].notna())]):
         u = t[m]
         q1, q3 = np.percentile(u["x"], [25, 75])
         ext = u[u["x"] > q3 + 1.5 * (q3 - q1)]
@@ -597,7 +622,7 @@ def fig_uni(var, ech, debut, fin, pays, actif):
         boite.add_box(y=u["x"], x=[nom] * len(u), name=nom, marker_color=c, boxpoints=False, line=dict(width=1.5),
                       showlegend=False)
         boite.add_scatter(x=[nom] * len(ext), y=ext["x"], mode="markers", showlegend=False, text=ext["nom"],
-                          marker=dict(color=c, size=8, opacity=0.5, line=dict(color="white", width=1)),
+                          marker=dict(color=c, size=8, opacity=0.5, line=dict(color="#232325", width=1)),
                           hovertemplate="%{text}<extra>valeur extrême</extra>")
     mise_en_page(boite, 380, yaxis=axe)
     top = t.nlargest(5, "valeur")
@@ -657,7 +682,6 @@ def explication(pays, mois):
 
 def vue_evolution():
     return html.Div([
-        html.H3("Évolution"),
         sous_onglets("onglets-evo", [
             ("cours", "Pénuries en cours", [
                 html.P(id="lecture-temps", className="lecture"),
@@ -678,7 +702,7 @@ def vue_evolution():
                 ], className="colonnes"),
                 html.P("Bande orangée : hiver 2022-23. Moyenne glissante sur 3 mois.", style=NOTE)]),
         ]),
-    ], className="carte")
+    ], className="bloc")
 
 
 @app.callback(Output("stock", "figure"), Output("lecture-temps", "children"), Input("debut", "value"),
@@ -690,15 +714,14 @@ def fig_stock(debut, fin, pays, actif):
     an = an[an["valeur"].notna()] if len(an) else an
     if len(an):
         fig.add_scatter(x=an["mois"], y=an["valeur"], mode="markers", showlegend=False,
-                        marker=dict(color="#c0392b", size=11, symbol="diamond", line=dict(color="white", width=1)),
+                        marker=dict(color="#ff6b6b", size=11, symbol="diamond", line=dict(color="#232325", width=1)),
                         customdata=np.stack([an["pays"].map(NOMS), an["ampleur"]], axis=-1),
                         hovertemplate="<b>%{customdata[0]}</b> %{x|%m/%Y}<br>%{customdata[1]}<extra>anomalie</extra>")
     g = d[(d["pays"] == actif) & d["substances"].notna()]
     if g.empty:
         return fig, f"{NOMS[actif]} n'a pas de données fiables sur cette période. Cliquez un autre pays sur la carte."
     haut = g.loc[g["substances"].idxmax()]
-    return fig, (f"{NOMS[actif]} (en gras) : jusqu'à {haut['substances']:.0f} pénuries en cours en {haut['mois']:%m/%Y}. "
-                 "Pour en mettre un autre en avant, cliquez-le sur la carte de la vue d'ensemble.")
+    return fig, f"{NOMS[actif]} : jusqu'à {haut['substances']:.0f} pénuries en cours ({haut['mois']:%m/%Y})."
 
 
 @app.callback(Output("anomalies", "children"), Input("debut", "value"), Input("fin", "value"), Input("pays", "value"))
@@ -721,7 +744,7 @@ def fig_fiabilite(debut, fin, pays):
     texte = [[f"{NOMS[p]} {m:%m/%Y} : {'données fiables' if fiable(p, m) else 'pas de données fiables'}"
               for m in mois] for p in pays]
     fig = go.Figure(go.Heatmap(z=z, x=mois, y=[NOMS[p] for p in pays], text=texte, hoverinfo="text", showscale=False,
-                               colorscale=[[0, "#d5d9de"], [0.5, "#d5d9de"], [0.5, "#2f6f9f"], [1, "#2f6f9f"]],
+                               colorscale=[[0, "#3a3a3c"], [0.5, "#3a3a3c"], [0.5, "#5b9bf0"], [1, "#5b9bf0"]],
                                zmin=0, zmax=1, xgap=1, ygap=3))
     fig.update_yaxes(autorange="reversed")
     return mise_en_page(fig, 40 + 34 * len(pays), margin=dict(l=10, r=10, t=4, b=30))
@@ -750,11 +773,11 @@ def fig_choc(classe, pays, actif):
             lignes.append((p, a.mean(), b.mean()))
     bar = go.Figure()
     bar.add_bar(x=[NOMS[p] for p, _, _ in lignes], y=[a for _, a, _ in lignes], name="hiver 2021-22",
-                marker_color="#c9cfd6", hovertemplate="%{x} : %{y:.1f} par mois<extra>hiver 2021-22</extra>")
+                marker_color="#636366", hovertemplate="%{x} : %{y:.1f} par mois<extra>hiver 2021-22</extra>")
     bar.add_bar(x=[NOMS[p] for p, _, _ in lignes], y=[b for _, _, b in lignes], name="hiver 2022-23",
                 marker_color=[COULEURS[p] for p, _, _ in lignes],
                 hovertemplate="%{x} : %{y:.1f} par mois<extra>hiver 2022-23</extra>")
-    mise_en_page(bar, 360, barmode="group", yaxis=dict(title="nouvelles pénuries par mois", gridcolor="#e6e9ed"),
+    mise_en_page(bar, 360, barmode="group", yaxis=dict(title="nouvelles pénuries par mois", gridcolor="#38383a"),
                  legend=dict(orientation="h", y=1.1))
     libelle = LIB3.get(classe, classe)
     facts = [(NOMS[p], b / a) for p, a, b in lignes if a]
@@ -770,14 +793,13 @@ def fig_choc(classe, pays, actif):
 OPTIONS_VARS = [{"label": v, "value": k} for k, v in VARS_SUBST.items()]
 CAUSES = ["Production / qualité", "Distribution / capacité", "Demande en hausse", "Arrêt / raison commerciale",
           "Réglementaire / sécurité", "Autre", "Non renseignée"]
-CRIT = "#c0392b"
+CRIT = "#ff6b6b"
 
 
 def vue_relations():
     return html.Div([
-        html.H3("Relations"),
         sous_onglets("onglets-rel", [
-            ("corr", "Vue d'ensemble des corrélations", [
+            ("corr", "Corrélations", [
                 dcc.RadioItems([{"label": " Spearman (rangs)", "value": "spearman"},
                                 {"label": " Pearson (après passage au log)", "value": "pearson"}],
                                "spearman", id="methode-corr", inline=True),
@@ -785,7 +807,7 @@ def vue_relations():
                     html.Div([dcc.Graph(id="matrice-corr", config={"displayModeBar": False})], className="droite"),
                     html.Div([dcc.Graph(id="pairplot", config={"displayModeBar": False})], className="gauche"),
                 ], className="colonnes"),
-                html.P("Une substance par point, échelles log. Rouge : substances atypiques.", style=NOTE)]),
+                html.P("Une substance par point, échelles logarithmiques (log10). Rouge : substances atypiques.", style=NOTE)]),
             ("xy", "Deux variables", [
                 html.Div([
                     html.Div([html.Label("Horizontal"), dcc.Dropdown(OPTIONS_VARS, "boites_2024", id="var-x",
@@ -803,7 +825,7 @@ def vue_relations():
                 html.P(id="lecture-xy", className="lecture"),
                 dcc.Graph(id="nuage-xy", config={"displayModeBar": False}),
                 html.P("Rouge : substances atypiques. Une corrélation n'est pas une cause.", style=NOTE)]),
-            ("cause", "Durée selon la cause", [
+            ("cause", "Durée × cause", [
                 html.P(id="lecture-cause", className="lecture"),
                 dcc.Graph(id="violons-cause", config={"displayModeBar": False}),
                 html.P("Tchéquie, Italie, Norvège, Suède : seuls pays qui publient une cause.", style=NOTE)]),
@@ -822,7 +844,7 @@ def vue_relations():
                 html.P("« Part dans le pays » : % des nouvelles pénuries du pays (toutes classes = 100 %), ce qui "
                        "neutralise les définitions nationales. Les 15 classes les plus touchées.",
                        style=NOTE)]),
-            ("memes", "Mêmes médicaments partout", [
+            ("memes", "Mêmes médicaments", [
                 html.Div([html.Label("Touchée dans au moins"),
                           dcc.Dropdown([{"label": f"{n} pays", "value": n} for n in range(2, 7)], 5, id="seuil",
                                        clearable=False)], style={"maxWidth": "200px"}),
@@ -831,12 +853,12 @@ def vue_relations():
                     html.Div([dcc.Graph(id="repartition", config={"displayModeBar": False})], className="droite"),
                     html.Div([dcc.Graph(id="matrice", config={"displayModeBar": False})], className="gauche"),
                 ], className="colonnes")]),
-            ("atyp", "Substances atypiques", [
+            ("atyp", "Atypiques", [
                 html.P("Forêt d'isolement sur cinq variables à la fois : boîtes, présentations, signalements, pays, "
                        "durée. Une anomalie n'est pas une erreur.", className="lecture"),
                 html.Div(id="table-atypiques")]),
         ]),
-    ], className="carte")
+    ], className="bloc")
 
 
 def transforme(col, v):
@@ -867,9 +889,9 @@ def fig_xy(vx, vy, vz, mode):
     lx, ly = transforme(vx, t[vx]), transforme(vy, t[vy])
     fig = go.Figure()
     if mode == "densite":
-        fig.add_histogram2dcontour(x=lx, y=ly, colorscale="Blues", showscale=False, ncontours=14,
+        fig.add_histogram2dcontour(x=lx, y=ly, colorscale=SEQ, showscale=False, ncontours=14,
                                    contours=dict(coloring="fill"), hoverinfo="skip")
-        fig.add_scatter(x=lx, y=ly, mode="markers", marker=dict(color="#14324a", size=3, opacity=0.25), hoverinfo="skip")
+        fig.add_scatter(x=lx, y=ly, mode="markers", marker=dict(color="#a1a1a6", size=3, opacity=0.25), hoverinfo="skip")
     else:
         for at, c, op in [(False, COULEURS["FR"], 0.35), (True, CRIT, 0.95)]:
             u = t["atypique"] == at
@@ -880,8 +902,8 @@ def fig_xy(vx, vy, vz, mode):
                                             + VARS_SUBST[vy] + " : %{customdata[1]:,.0f}<extra></extra>",
                               showlegend=False)
     gx, gy = graduations(vx, lx), graduations(vy, ly)
-    mise_en_page(fig, 460, xaxis=dict(title=VARS_SUBST[vx] + " (log)", gridcolor="#e6e9ed", tickvals=gx[0], ticktext=gx[1]),
-                 yaxis=dict(title=VARS_SUBST[vy] + " (log)", gridcolor="#e6e9ed", tickvals=gy[0], ticktext=gy[1]))
+    mise_en_page(fig, 460, xaxis=dict(title=VARS_SUBST[vx] + " (log)", gridcolor="#38383a", tickvals=gx[0], ticktext=gx[1]),
+                 yaxis=dict(title=VARS_SUBST[vy] + " (log)", gridcolor="#38383a", tickvals=gy[0], ticktext=gy[1]))
     p_brut = pearsonr(t[vx], t[vy])[0]
     p_log = pearsonr(lx, ly)[0]
     s_ = spearmanr(t[vx], t[vy])[0]
@@ -914,9 +936,9 @@ def fig_causes(debut, fin, pays):
         meds[c] = u.median()
         w = u.sample(min(len(u), 3000), random_state=0)
         fig.add_violin(x=[c] * len(w), y=np.log10(w), name=c, box_visible=True, meanline_visible=True, points=False,
-                       line_color="#8a94a0" if c == "Non renseignée" else "#2f6f9f", spanmode="hard",
+                       line_color="#636366" if c == "Non renseignée" else "#5b9bf0", spanmode="hard",
                        hoverinfo="skip", showlegend=False)
-    mise_en_page(fig, 400, yaxis=dict(title="durée d'une pénurie (échelle log)", gridcolor="#e6e9ed",
+    mise_en_page(fig, 400, yaxis=dict(title="durée d'une pénurie (échelle log)", gridcolor="#38383a",
                                       tickvals=[np.log10(x) for x in TICK_J], ticktext=TICK_T))
     if not meds:
         return fig, "Aucun des pays qui publient une cause n'est sélectionné."
@@ -938,18 +960,20 @@ def fig_corr(methode):
     masque = np.triu(np.ones_like(corr, dtype=bool), k=1)
     z = np.where(masque, np.nan, corr)
     noms = [COURTS[c] for c in CORR_VARS]
-    heat = go.Figure(go.Heatmap(z=z, x=noms, y=noms, zmin=-1, zmax=1, colorscale="RdBu_r",
+    heat = go.Figure(go.Heatmap(z=z, x=noms, y=noms, zmin=-1, zmax=1, colorscale=DIV,
                                 text=np.where(masque, "", np.round(corr, 2).astype(str)), texttemplate="%{text}",
                                 colorbar=dict(thickness=10), hovertemplate="%{y} / %{x} : %{z:.2f}<extra></extra>"))
     heat.update_yaxes(autorange="reversed")
     mise_en_page(heat, 420, margin=dict(l=10, r=10, t=10, b=80))
     couleurs = np.where(t["atypique"], CRIT, COULEURS["FR"])
     splom = go.Figure(go.Splom(
-        dimensions=[dict(label=COURTS[c] + " (log)", values=logs[c]) for c in ["boites_2024", "nb_presentations", "nb_signalements",
+        dimensions=[dict(label=COURTS[c], values=logs[c]) for c in ["boites_2024", "nb_presentations", "nb_signalements",
                                                                     "nb_mois_penurie"]],
         marker=dict(color=couleurs, size=3, opacity=0.4), text=t["libelle_atc5"].fillna(t["atc5"]),
         diagonal_visible=False, showupperhalf=False, hovertemplate="%{text}<extra></extra>"))
-    mise_en_page(splom, 420, margin=dict(l=40, r=10, t=10, b=40))
+    mise_en_page(splom, 440, margin=dict(l=50, r=10, t=10, b=50), font=dict(color=ENCRE, size=11, family=POLICE))
+    axes = dict(gridcolor=GRILLE_C, linecolor=GRILLE_C, zeroline=False)
+    splom.update_layout(**{f"{k}axis{i if i > 1 else ''}": axes for k in "xy" for i in range(1, 5)})
     return heat, splom
 
 
@@ -973,7 +997,7 @@ def fig_classes(norme, ordre, debut, fin, pays):
         z = z.iloc[leaves_list(linkage(z.fillna(0).values, "average"))]
     noms = [court((LIB3.get(c, c) or c).capitalize(), 32) for c in z.index]
     texte = z.round(0).astype("Int64").astype(str).replace("<NA>", "")
-    fig = go.Figure(go.Heatmap(z=z.values, x=[NOMS[p] for p in z.columns], y=noms, colorscale="Blues",
+    fig = go.Figure(go.Heatmap(z=z.values, x=[NOMS[p] for p in z.columns], y=noms, colorscale=SEQ,
                                text=texte.values, texttemplate="%{text}", textfont=dict(size=12),
                                colorbar=dict(title=dict(text=unite, side="right"), thickness=10), xgap=3, ygap=3,
                                hovertemplate="%{y}<br>%{x} : %{z:.1f} " + unite + "<extra></extra>"))
@@ -1036,13 +1060,13 @@ def fig_memes(debut, fin, pays, seuil):
     seuil = min(seuil, len(pays))
     comptes = t["nb_pays"].value_counts().reindex(range(1, len(pays) + 1), fill_value=0)
     rep = go.Figure(go.Bar(x=[f"{n} pays" if n > 1 else "1 pays" for n in comptes.index], y=comptes.values,
-                           marker_color=["#2f6f9f" if n >= seuil else "#c9cfd6" for n in comptes.index],
+                           marker_color=["#5b9bf0" if n >= seuil else "#636366" for n in comptes.index],
                            hovertemplate="%{y} substances touchées dans %{x}<extra></extra>"))
-    mise_en_page(rep, 250, yaxis=dict(title="substances", gridcolor="#e6e9ed"), xaxis=dict(title="touchée dans…"))
+    mise_en_page(rep, 250, yaxis=dict(title="substances", gridcolor="#38383a"), xaxis=dict(title="touchée dans…"))
     top = t[t["nb_pays"] >= seuil].sort_values(["nb_pays", "total"], ascending=False).head(25)
     noms = [f"{NOM_SUBST.get(a, a)} ({a})" for a in top.index]
     z = top[pays].replace(0, np.nan).values
-    mat = go.Figure(go.Heatmap(z=z, x=[NOMS[p] for p in pays], y=noms, colorscale="Blues", zmin=0,
+    mat = go.Figure(go.Heatmap(z=z, x=[NOMS[p] for p in pays], y=noms, colorscale=SEQ, zmin=0,
                                colorbar=dict(title=dict(text="mois", side="right"), thickness=10),
                                hovertemplate="%{y}<br>%{x} : %{z} mois avec une nouvelle pénurie<extra></extra>",
                                xgap=2, ygap=2))
@@ -1062,15 +1086,14 @@ OPTIONS_SUBS = [{"label": f"{NOM_SUBST.get(a, a)} ({a})", "value": a} for a in C
 
 def vue_substance():
     return html.Div([
-        html.H3("Substance"),
         html.Div(dcc.Dropdown(OPTIONS_SUBS, CAND[0], id="subst", clearable=False), style={"maxWidth": "520px"}),
         html.Div(id="kpis-subst", className="kpis", style={"marginTop": "12px"}),
         sous_onglets("onglets-subst", [
             ("quand", "Quand et où ?", [
                 dcc.Graph(id="subst-frise", config={"displayModeBar": False}),
-                html.P([html.Span("■ ", style={"color": "#2f6f9f"}), "nouvelle pénurie   ",
-                        html.Span("■ ", style={"color": "#eef1f4"}), "aucune   ",
-                        html.Span("■ ", style={"color": "#c4c9cf"}), "non observé"], style=NOTE)]),
+                html.P([html.Span("■ ", style={"color": "#5b9bf0"}), "nouvelle pénurie   ",
+                        html.Span("■ ", style={"color": "#46464a"}), "aucune   ",
+                        html.Span("■ ", style={"color": "#19191b"}), "non observé"], style=NOTE)]),
             ("position", "Parmi les autres", [
                 html.Div(id="subst-position"),
                 html.P("Rang 1 = la plus haute valeur. Score z calculé en log ; au-delà de ±3 : valeur extrême.",
@@ -1082,7 +1105,7 @@ def vue_substance():
                               html.Div(id="subst-labos")], className="droite"),
                 ], className="colonnes")]),
         ]),
-    ], className="carte")
+    ], className="bloc")
 
 
 @app.callback(Output("kpis-subst", "children"), Output("subst-frise", "figure"), Output("subst-conso", "figure"),
@@ -1098,14 +1121,14 @@ def fiche_substance(atc, debut, fin, pays):
     txt = [[f"{NOMS[p]} {m:%m/%Y} : " + ("nouvelle pénurie" if v == 1 else "aucune nouvelle pénurie" if v == 0
                                           else "non observé") for m, v in zip(mois, row)] for p, row in zip(pays, z)]
     frise = go.Figure(go.Heatmap(z=z, x=mois, y=[NOMS[p] for p in pays], text=txt, hoverinfo="text", showscale=False,
-                                 colorscale=[[0, "#eef1f4"], [0.33, "#eef1f4"], [0.34, "#2f6f9f"], [0.66, "#2f6f9f"],
-                                             [0.67, "#c4c9cf"], [1, "#c4c9cf"]], zmin=0, zmax=2, xgap=1, ygap=3))
+                                 colorscale=[[0, "#46464a"], [0.33, "#46464a"], [0.34, "#5b9bf0"], [0.66, "#5b9bf0"],
+                                             [0.67, "#19191b"], [1, "#19191b"]], zmin=0, zmax=2, xgap=1, ygap=3))
     frise.update_yaxes(autorange="reversed")
     mise_en_page(frise, 60 + 34 * max(len(pays), 1), margin=dict(l=10, r=10, t=4, b=30))
     conso = CONSO[CONSO["atc5"] == atc]
     cf = go.Figure(go.Bar(x=conso["annee"], y=conso["boites"], marker_color=COULEURS["FR"],
                           hovertemplate="%{x} : %{y:,.0f} boîtes<extra></extra>"))
-    mise_en_page(cf, 260, yaxis=dict(title="boîtes remboursées", gridcolor="#e6e9ed"), xaxis=dict(dtick=1))
+    mise_en_page(cf, 260, yaxis=dict(title="boîtes remboursées", gridcolor="#38383a"), xaxis=dict(dtick=1))
     sg = SGF[(SGF["atc5"] == atc) & SGF["date_signalement"].between(d0, d1 + pd.offsets.MonthEnd(0))]
     labs = sg["laboratoire_norm"].fillna("inconnu").value_counts().head(6)
     liste = (html.Table([html.Tbody([html.Tr([html.Td(n.capitalize()), html.Td(f"{v} signalements")])

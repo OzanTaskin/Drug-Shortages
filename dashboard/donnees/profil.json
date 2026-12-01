@@ -1,0 +1,866 @@
+[
+ {
+  "table": "shortage_events",
+  "nom": "Épisodes de pénurie (7 pays)",
+  "lignes": 72565,
+  "colonnes": 25,
+  "manquants": 279581,
+  "part_manquants": 15.4,
+  "doublons": 0,
+  "profil": [
+   {
+    "colonne": "pays",
+    "type": "texte",
+    "resume": "7 catégories",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "id_episode",
+    "type": "texte",
+    "resume": "72 565 catégories",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "medicament",
+    "type": "texte",
+    "resume": "32 175 catégories",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "substance",
+    "type": "texte",
+    "resume": "7 006 catégories",
+    "manquant": 14.8
+   },
+   {
+    "colonne": "atc5",
+    "type": "texte",
+    "resume": "2 145 catégories",
+    "manquant": 6.6
+   },
+   {
+    "colonne": "atc4",
+    "type": "texte",
+    "resume": "660 catégories",
+    "manquant": 6.6
+   },
+   {
+    "colonne": "debut",
+    "type": "date",
+    "resume": "01/2000 → 04/2031",
+    "manquant": 0.3
+   },
+   {
+    "colonne": "fin",
+    "type": "date",
+    "resume": "03/2004 → 09/2028",
+    "manquant": 10.6
+   },
+   {
+    "colonne": "en_cours",
+    "type": "oui / non",
+    "resume": "11 % oui",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "type_episode",
+    "type": "texte",
+    "resume": "2 catégories",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "gravite",
+    "type": "texte",
+    "resume": "3 catégories",
+    "manquant": 97.0
+   },
+   {
+    "colonne": "criticite",
+    "type": "texte",
+    "resume": "3 catégories",
+    "manquant": 98.0
+   },
+   {
+    "colonne": "raison",
+    "type": "texte",
+    "resume": "806 catégories",
+    "manquant": 31.0
+   },
+   {
+    "colonne": "debut_connu",
+    "type": "oui / non",
+    "resume": "99 % oui",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "publication",
+    "type": "date",
+    "resume": "02/2015 → 11/2026",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "censure_gauche",
+    "type": "oui / non",
+    "resume": "4 % oui",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "censure_droite",
+    "type": "oui / non",
+    "resume": "0 % oui",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "fin_connue_le",
+    "type": "date",
+    "resume": "02/2015 → 09/2028",
+    "manquant": 10.6
+   },
+   {
+    "colonne": "cause",
+    "type": "texte",
+    "resume": "7 catégories",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "cause_connue",
+    "type": "oui / non",
+    "resume": "69 % oui",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "anomalie_date",
+    "type": "texte",
+    "resume": "3 catégories",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "duree_j",
+    "type": "numérique",
+    "resume": "0 / 182 / 6 718",
+    "manquant": 19.2
+   },
+   {
+    "colonne": "age_j",
+    "type": "numérique",
+    "resume": "0 / 467 / 4 712",
+    "manquant": 90.5
+   },
+   {
+    "colonne": "ouvert_longue_duree",
+    "type": "oui / non",
+    "resume": "2 % oui",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "doublon",
+    "type": "oui / non",
+    "resume": "8 % oui",
+    "manquant": 0.0
+   }
+  ]
+ },
+ {
+  "table": "ansm_signalements",
+  "nom": "Signalements ANSM (France)",
+  "lignes": 22501,
+  "colonnes": 11,
+  "manquants": 8845,
+  "part_manquants": 3.6,
+  "doublons": 25,
+  "profil": [
+   {
+    "colonne": "date_signalement",
+    "type": "date",
+    "resume": "01/2019 → 12/2025",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "annee",
+    "type": "numérique",
+    "resume": "2 019 / 2 023 / 2 025",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "laboratoire",
+    "type": "texte",
+    "resume": "557 catégories",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "laboratoire_norm",
+    "type": "texte",
+    "resume": "327 catégories",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "cip13",
+    "type": "texte",
+    "resume": "8 360 catégories",
+    "manquant": 27.3
+   },
+   {
+    "colonne": "medicament",
+    "type": "texte",
+    "resume": "9 205 catégories",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "dci",
+    "type": "texte",
+    "resume": "2 685 catégories",
+    "manquant": 0.2
+   },
+   {
+    "colonne": "cis",
+    "type": "texte",
+    "resume": "6 916 catégories",
+    "manquant": 8.8
+   },
+   {
+    "colonne": "atc5",
+    "type": "texte",
+    "resume": "1 128 catégories",
+    "manquant": 1.4
+   },
+   {
+    "colonne": "methode_rapprochement",
+    "type": "texte",
+    "resume": "5 catégories",
+    "manquant": 1.4
+   },
+   {
+    "colonne": "ligne_repetee",
+    "type": "oui / non",
+    "resume": "1 % oui",
+    "manquant": 0.0
+   }
+  ]
+ },
+ {
+  "table": "ansm_declarations",
+  "nom": "Déclarations ANSM (gravité, cause)",
+  "lignes": 12465,
+  "colonnes": 19,
+  "manquants": 132,
+  "part_manquants": 0.1,
+  "doublons": 17,
+  "profil": [
+   {
+    "colonne": "cis",
+    "type": "texte",
+    "resume": "5 377 catégories",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "atc5",
+    "type": "texte",
+    "resume": "962 catégories",
+    "manquant": 1.1
+   },
+   {
+    "colonne": "medicament",
+    "type": "texte",
+    "resume": "5 376 catégories",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "date_declaration",
+    "type": "date",
+    "resume": "05/2021 → 12/2024",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "annee",
+    "type": "numérique",
+    "resume": "2 021 / 2 023 / 2 024",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "classification",
+    "type": "texte",
+    "resume": "2 catégories",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "cause",
+    "type": "texte",
+    "resume": "155 catégories",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "cause_production",
+    "type": "oui / non",
+    "resume": "31 % oui",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "cause_demande",
+    "type": "oui / non",
+    "resume": "26 % oui",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "cause_approvisionnement",
+    "type": "oui / non",
+    "resume": "12 % oui",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "cause_qualite",
+    "type": "oui / non",
+    "resume": "4 % oui",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "cause_reglementaire",
+    "type": "oui / non",
+    "resume": "6 % oui",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "cause_logistique",
+    "type": "oui / non",
+    "resume": "2 % oui",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "cause_arret",
+    "type": "oui / non",
+    "resume": "1 % oui",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "cause_autre",
+    "type": "oui / non",
+    "resume": "30 % oui",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "famille_cause",
+    "type": "texte",
+    "resume": "8 catégories",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "nb_causes",
+    "type": "numérique",
+    "resume": "1 / 1.1 / 4",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "publication",
+    "type": "date",
+    "resume": "03/2026 → 03/2026",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "doublon",
+    "type": "oui / non",
+    "resume": "2 % oui",
+    "manquant": 0.0
+   }
+  ]
+ },
+ {
+  "table": "consommation",
+  "nom": "Ventes remboursées (France)",
+  "lignes": 8045,
+  "colonnes": 5,
+  "manquants": 0,
+  "part_manquants": 0.0,
+  "doublons": 0,
+  "profil": [
+   {
+    "colonne": "atc5",
+    "type": "texte",
+    "resume": "1 379 catégories",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "annee",
+    "type": "numérique",
+    "resume": "2 019 / 2 022 / 2 025",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "boites",
+    "type": "numérique",
+    "resume": "-216 / 2 018 609 / 462 489 038",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "montant_rembourse",
+    "type": "numérique",
+    "resume": "-4 873 / 19 854 808 / 1 071 300 241",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "nb_presentations",
+    "type": "numérique",
+    "resume": "1 / 11 / 247",
+    "manquant": 0.0
+   }
+  ]
+ },
+ {
+  "table": "bdpm_presentations",
+  "nom": "Présentations commercialisées (BDPM)",
+  "lignes": 20923,
+  "colonnes": 13,
+  "manquants": 50252,
+  "part_manquants": 18.5,
+  "doublons": 0,
+  "profil": [
+   {
+    "colonne": "cis",
+    "type": "texte",
+    "resume": "14 636 catégories",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "cip7",
+    "type": "texte",
+    "resume": "20 923 catégories",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "libelle_presentation",
+    "type": "texte",
+    "resume": "7 596 catégories",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "statut_administratif",
+    "type": "texte",
+    "resume": "2 catégories",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "etat_commercialisation",
+    "type": "texte",
+    "resume": "4 catégories",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "date_declaration_commercialisation",
+    "type": "date",
+    "resume": "01/1910 → 11/2924",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "cip13",
+    "type": "texte",
+    "resume": "20 923 catégories",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "agrement_collectivites",
+    "type": "texte",
+    "resume": "2 catégories",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "taux_remboursement",
+    "type": "texte",
+    "resume": "9 catégories",
+    "manquant": 34.8
+   },
+   {
+    "colonne": "prix_hors_honoraires",
+    "type": "numérique",
+    "resume": "0.66 / 48 / 999",
+    "manquant": 37.2
+   },
+   {
+    "colonne": "prix_avec_honoraires",
+    "type": "numérique",
+    "resume": "1 / 49 / 994",
+    "manquant": 37.2
+   },
+   {
+    "colonne": "honoraires",
+    "type": "numérique",
+    "resume": "1 / 1.3 / 2.8",
+    "manquant": 34.8
+   },
+   {
+    "colonne": "indications_remboursement",
+    "type": "texte",
+    "resume": "245 catégories",
+    "manquant": 96.2
+   }
+  ]
+ },
+ {
+  "table": "panel_fr",
+  "nom": "Panel d'apprentissage (substance × mois)",
+  "lignes": 58410,
+  "colonnes": 60,
+  "manquants": 0,
+  "part_manquants": 0.0,
+  "doublons": 0,
+  "profil": [
+   {
+    "colonne": "atc5",
+    "type": "texte",
+    "resume": "885 catégories",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "mois",
+    "type": "date",
+    "resume": "04/2020 → 09/2025",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "annee",
+    "type": "numérique",
+    "resume": "2 020 / 2 022 / 2 025",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "mois_num",
+    "type": "numérique",
+    "resume": "1 / 6.5 / 12",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "semestre",
+    "type": "texte",
+    "resume": "12 catégories",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "jeu",
+    "type": "texte",
+    "resume": "4 catégories",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "cible",
+    "type": "numérique",
+    "resume": "0 / 0.31 / 1",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "calme_6m",
+    "type": "numérique",
+    "resume": "0 / 0.59 / 1",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "cible_nouvelle_6m",
+    "type": "numérique",
+    "resume": "0 / 0.07 / 1",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "calme_12m",
+    "type": "numérique",
+    "resume": "0 / 0.47 / 1",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "cible_nouvelle_12m",
+    "type": "numérique",
+    "resume": "0 / 0.043 / 1",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "calme_pub_6m",
+    "type": "numérique",
+    "resume": "0 / 0.47 / 1",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "cible_nouvelle_pub_6m",
+    "type": "numérique",
+    "resume": "0 / 0.054 / 1",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "calme_pub_12m",
+    "type": "numérique",
+    "resume": "0 / 0.46 / 1",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "cible_nouvelle_pub_12m",
+    "type": "numérique",
+    "resume": "0 / 0.053 / 1",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "fr_affichee_3m",
+    "type": "numérique",
+    "resume": "0 / 0.12 / 1",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "fr_affichee_6m",
+    "type": "numérique",
+    "resume": "0 / 0.14 / 1",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "fr_affichee_12m",
+    "type": "numérique",
+    "resume": "0 / 0.18 / 1",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "fr_nb_mois_affichee_12m",
+    "type": "numérique",
+    "resume": "0 / 1.2 / 12",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "fr_nb_mois_affichee_24m",
+    "type": "numérique",
+    "resume": "0 / 2.2 / 24",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "fr_nb_episodes_12m",
+    "type": "numérique",
+    "resume": "0 / 0.24 / 20",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "fr_nb_episodes_24m",
+    "type": "numérique",
+    "resume": "0 / 0.47 / 28",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "fr_autres_classe_3m",
+    "type": "numérique",
+    "resume": "0 / 0.37 / 6",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "fr_part_classe_3m",
+    "type": "numérique",
+    "resume": "0 / 0.071 / 1",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "taille_classe",
+    "type": "numérique",
+    "resume": "1 / 6.3 / 21",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "fr_age_photo_j",
+    "type": "numérique",
+    "resume": "2 / 24 / 83",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "it_couvert",
+    "type": "numérique",
+    "resume": "0 / 0.7 / 1",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "it_affichee_3m",
+    "type": "numérique",
+    "resume": "0 / 0.27 / 1",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "it_age_photo_j",
+    "type": "numérique",
+    "resume": "4 / 55 / 313",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "no_couvert",
+    "type": "numérique",
+    "resume": "0 / 0.77 / 1",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "no_nouvelle_3m",
+    "type": "numérique",
+    "resume": "0 / 0.083 / 1",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "se_nouvelle_3m",
+    "type": "numérique",
+    "resume": "0 / 0.15 / 1",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "cz_nouvelle_3m",
+    "type": "numérique",
+    "resume": "0 / 0.16 / 1",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "sk_nouvelle_3m",
+    "type": "numérique",
+    "resume": "0 / 0.11 / 1",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "sig_annee_pub",
+    "type": "numérique",
+    "resume": "0 / 3 / 96",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "sig_cumul_pub",
+    "type": "numérique",
+    "resume": "0 / 8 / 278",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "sig_mois_depuis_pub",
+    "type": "numérique",
+    "resume": "4 / 46 / 99",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "fr_mois_depuis_affichage",
+    "type": "numérique",
+    "resume": "0 / 75 / 99",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "fr_nb_episodes_publies",
+    "type": "numérique",
+    "resume": "0 / 1.2 / 43",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "conso_6m_pub",
+    "type": "numérique",
+    "resume": "0 / 1 062 857 / 233 781 485",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "conso_tendance_6m",
+    "type": "numérique",
+    "resume": "0.0004 / 52 / 99 796",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "conso_saison_cible",
+    "type": "numérique",
+    "resume": "0.0003 / 1 / 4",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "mkt_nb_specialites",
+    "type": "numérique",
+    "resume": "0 / 9.2 / 123",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "mkt_nb_presentations",
+    "type": "numérique",
+    "resume": "0 / 13 / 167",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "mkt_nb_titulaires",
+    "type": "numérique",
+    "resume": "0 / 4.1 / 23",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "mkt_nb_generiques",
+    "type": "numérique",
+    "resume": "0 / 6.2 / 129",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "mkt_part_injectable",
+    "type": "numérique",
+    "resume": "0 / 0.25 / 1",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "mkt_part_orale_solide",
+    "type": "numérique",
+    "resume": "0 / 0.55 / 1",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "mkt_part_ophtalmique",
+    "type": "numérique",
+    "resume": "0 / 0.035 / 1",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "mkt_part_cutanee",
+    "type": "numérique",
+    "resume": "0 / 0.02 / 1",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "mkt_part_inhalee",
+    "type": "numérique",
+    "resume": "0 / 0.033 / 1",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "mkt_hhi_titulaires",
+    "type": "numérique",
+    "resume": "0 / 0.56 / 1",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "mkt_connu",
+    "type": "numérique",
+    "resume": "0 / 0.95 / 1",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "age_substance_ans",
+    "type": "numérique",
+    "resume": "0 / 23 / 49",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "prix_boite_pub",
+    "type": "numérique",
+    "resume": "0 / 620 / 65 186",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "prix_tendance_pub",
+    "type": "numérique",
+    "resume": "0.16 / 1 / 280",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "prix_connu",
+    "type": "numérique",
+    "resume": "0 / 0.89 / 1",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "prix_rang",
+    "type": "numérique",
+    "resume": "0 / 0.45 / 1",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "prix_rel_classe",
+    "type": "numérique",
+    "resume": "-8.3 / 0.038 / 7.6",
+    "manquant": 0.0
+   },
+   {
+    "colonne": "ue_critique",
+    "type": "numérique",
+    "resume": "0 / 0.058 / 1",
+    "manquant": 0.0
+   }
+  ]
+ }
+]

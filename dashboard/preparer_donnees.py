@@ -117,3 +117,37 @@ for chemin, nom, ligne, cles in TABLES:
     infos.append({"table": chemin.split("/")[1], "nom": nom, "ligne": ligne, "cles": cles, "lignes": len(t),
                   "colonnes": t.shape[1], "manquants": round(float(t.isna().mean().mean()) * 100, 1), "types": types})
 json.dump(infos, open(DONNEES / "structure.json", "w"), ensure_ascii=False, indent=1)
+
+# --- profil des tables (onglet Vue d'ensemble) : lignes, colonnes, valeurs manquantes, doublons, résumé par colonne ---
+def resume_colonne(c):
+    k = c.dtype
+    if pd.api.types.is_bool_dtype(k):
+        return "oui / non", f"{100 * c.mean():.0f} % oui" if c.notna().any() else "—"
+    if pd.api.types.is_datetime64_any_dtype(k):
+        return "date", f"{c.min():%m/%Y} → {c.max():%m/%Y}" if c.notna().any() else "—"
+    if pd.api.types.is_numeric_dtype(k):
+        if not c.notna().any():
+            return "numérique", "—"
+        f = lambda x: f"{x:,.0f}".replace(",", " ") if abs(x) >= 100 else f"{x:.2g}"
+        return "numérique", f"{f(c.min())} / {f(c.mean())} / {f(c.max())}"
+    return "texte", f"{c.nunique():,} catégories".replace(",", " ")
+
+
+PROFILS = [("clean/shortage_events", "Épisodes de pénurie (7 pays)"),
+           ("clean/ansm_signalements", "Signalements ANSM (France)"),
+           ("clean/ansm_declarations", "Déclarations ANSM (gravité, cause)"),
+           ("clean/consommation", "Ventes remboursées (France)"),
+           ("clean/bdpm_presentations", "Présentations commercialisées (BDPM)"),
+           ("final/panel_fr", "Panel d'apprentissage (substance × mois)")]
+profils = []
+for chemin, nom in PROFILS:
+    t = pd.read_parquet(ICI.parent / "dataset" / "data" / f"{chemin}.parquet")
+    colonnes = []
+    for col in t.columns:
+        type_, resume = resume_colonne(t[col])
+        colonnes.append({"colonne": col, "type": type_, "resume": resume, "manquant": round(float(t[col].isna().mean()) * 100, 1)})
+    profils.append({"table": chemin.split("/")[1], "nom": nom, "lignes": len(t), "colonnes": t.shape[1],
+                    "manquants": int(t.isna().sum().sum()), "part_manquants": round(float(t.isna().mean().mean()) * 100, 1),
+                    "doublons": int(t.astype(str).duplicated().sum()), "profil": colonnes})
+json.dump(profils, open(DONNEES / "profil.json", "w"), ensure_ascii=False, indent=1)
+print({p["table"]: (p["lignes"], p["colonnes"], p["part_manquants"], p["doublons"]) for p in profils})
