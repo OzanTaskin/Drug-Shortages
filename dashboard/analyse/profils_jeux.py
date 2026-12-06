@@ -19,7 +19,7 @@ class Jeu:
     cle: str
     titre: str                   # « substances »
     singulier: str               # « substance »
-    groupes: tuple               # noms des deux groupes (petit, grand)
+    groupes: tuple               # noms des deux groupes (du moins au plus touché par les pénuries)
     axe1: str                    # ce que mesure l'axe 1 de l'ACP
     axe2: str                    # ce que mesure l'axe 2
     lecture_axes: str            # ce que dit l'ACP
@@ -34,7 +34,7 @@ def jeu_substances(substances: pd.DataFrame) -> Jeu:
     v = ["boites_2024", "nb_presentations", "nb_signalements", "nb_pays_touches", "nb_mois_penurie", "duree_mediane_j"]
     base = substances[substances["boites_2024"] > 0].dropna(subset=["nb_signalements", "nb_presentations"])
     base = base.assign(nom=base["libelle_atc5"].fillna(base["atc5"]))
-    return Jeu("substances", "substances", "substance", ("petit marché", "grand marché"),
+    return Jeu("substances", "substances", "substance", ("peu touchées", "très touchées"),
                "taille et fréquence", "durée",
                "Plus le marché est grand, plus il manque · la durée est à part",
                "tout varie ensemble, sauf la durée", "nb_mois_penurie", ", durée comparable",

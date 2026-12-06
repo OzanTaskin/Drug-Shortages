@@ -228,7 +228,7 @@ app = Dash(__name__, title="Pénuries de médicaments — DALAS", suppress_callb
 # Disposition : barre latérale noire (marque, vues avec icône, lexique en bas), barre de filtres fine en haut du contenu
 app.layout = html.Div([
     html.Aside([
-        html.Div([html.Span(className="logo", **{"aria-hidden": "true"}),
+        html.Div([
                   html.Div([html.Div("Pénuries", className="nom-marque"),
                             html.Div("Médicaments · Europe", className="sous-marque")])], className="marque"),
         html.Nav(dcc.Tabs([dcc.Tab(label=t, value=k, className="onglet", selected_className="onglet--actif")
@@ -2780,7 +2780,7 @@ def vue_constats():
                                                          f"{fam.iloc[:3].sum():.0f} %", "3 familles"),
               "Part des nouvelles pénuries par grande famille de médicaments.",
               [html.B(f"{fam.iloc[:3].sum():.0f} %"), " des pénuries dans 3 familles sur ", str(len(GROUPES_ATC))], "substance"),
-        tuile("Une pénurie passe les frontières",
+        tuile("Elles passent les frontières",
               barres_parts(np_, [NEUTRE if k.startswith("1<") else ACCENT for k in np_.index]),
               f"Substances selon le nombre de pays (sur 7) où elles ont manqué. {c['multi']:.0f} % dans 2 pays ou plus.",
               [html.B(f"{c['multi']:.0f} %"), " des substances manquent dans 2 pays ou plus"],
