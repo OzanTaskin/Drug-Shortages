@@ -2922,8 +2922,8 @@ def vue_accueil():
                              "précède-t-elle une rupture avérée ?) et aux causes déclarées par les laboratoires.")]),
         ], className="textes-accueil")], className="case c-themes"),
         case("Guide de lecture", [html.Div([
-            symbole(onglets, "Barre latérale : les onglets, ordonnés du général (Vue d'ensemble) au particulier "
-                             "(Substance), puis les conclusions et les sources."),
+            symbole(onglets, ["Barre latérale : les ", html.B("onglets"), ", ordonnés du général (Vue d'ensemble) "
+                              "au particulier (Substance), puis les conclusions et les sources."]),
             symbole(lexique, "En bas de la barre latérale : définitions des notions statistiques et du vocabulaire "
                              "du domaine."),
             symbole(info("Comme ceci : chaque carte a son « i »."), "Au survol, le « i » précise ce que représente la carte et comment l'interpréter."),
