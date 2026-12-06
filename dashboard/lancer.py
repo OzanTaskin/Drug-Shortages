@@ -34,7 +34,13 @@ def port_libre(depart):
 def preparer_environnement(avec_tests):
     if not PYTHON.exists():
         print("Création de l'environnement Python (.venv)…", flush=True)
-        venv.create(ENV, with_pip=True, clear=ENV.exists())
+        try:
+            venv.create(ENV, with_pip=True, clear=ENV.exists())
+        except Exception as erreur:   # Debian/Ubuntu : module venv absent tant que python3-venv n'est pas installé
+            sys.exit(f"Impossible de créer l'environnement ({erreur}).\n"
+                     "Sous Debian/Ubuntu : sudo apt install python3-venv, puis relancez la même commande.")
+        if not PYTHON.exists():
+            sys.exit("L'environnement créé est incomplet : supprimez le dossier .venv puis relancez la même commande.")
     exigences = "requirements-dev.txt" if avec_tests else "requirements.txt"
     marque = MARQUE.with_name(MARQUE.name + ("_dev" if avec_tests else ""))
     if marque.exists():
