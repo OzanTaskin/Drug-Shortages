@@ -501,28 +501,59 @@ def bloc_constats():
                      for n, (v, t, k, o) in enumerate(constats())], className="constats")
 
 
+# Chaque variable en clair : (libellé, définition). Affichée par un petit « i » dans « Une ligne = un épisode » et « Ce qui manque ».
+VARIABLES = {
+    "pays": ("Pays", "Pays dont l'agence du médicament a publié la pénurie."),
+    "atc5": ("Substance", "Principe actif, repéré par son code ATC international (J01CA04 = amoxicilline)."),
+    "atc4": ("Sous-classe", "Sous-classe thérapeutique de la substance (début du code ATC)."),
+    "substance": ("Nom publié", "Nom du médicament tel que l'agence le publie, avant rattachement au code ATC."),
+    "debut": ("Début", "Premier jour où le médicament est signalé indisponible."),
+    "fin": ("Fin", "Jour du retour à la disponibilité. Vide tant que la pénurie est en cours."),
+    "duree_j": ("Durée", "Nombre de jours entre le début et la fin. Connue seulement pour les pénuries terminées."),
+    "cause": ("Cause", "Raison déclarée de la pénurie. Seuls 4 pays la publient."),
+    "raison": ("Raison", "Raison indiquée par l'agence, en texte libre."),
+    "gravite": ("Gravité", "Rupture (plus aucune boîte) ou tension (approvisionnement réduit). Publiée par la France seulement."),
+    "criticite": ("Criticité", "Niveau d'importance du médicament, publié par l'Allemagne seulement."),
+    "fin_connue_le": ("Date de fin connue", "Date à laquelle l'agence a enregistré la fin de la pénurie."),
+    "age_j": ("Ancienneté", "Jours écoulés depuis le début, pour les pénuries encore en cours."),
+    "cip13": ("Code boîte", "Code CIP à 13 chiffres de la boîte de médicament concernée."),
+    "dci": ("Substance (DCI)", "Dénomination commune internationale : le nom officiel du principe actif."),
+    "cis": ("Code médicament", "Code CIS : identifiant français d'un médicament (toutes ses boîtes)."),
+    "methode_rapprochement": ("Méthode de rattachement", "Façon dont la déclaration a été reliée à une substance."),
+    "taux_remboursement": ("Taux de remboursement", "Part du prix remboursée par l'Assurance maladie."),
+    "prix_hors_honoraires": ("Prix hors honoraires", "Prix public de la boîte, sans les honoraires du pharmacien."),
+    "prix_avec_honoraires": ("Prix avec honoraires", "Prix public de la boîte, honoraires du pharmacien compris."),
+    "honoraires": ("Honoraires", "Honoraires du pharmacien ajoutés au prix de la boîte."),
+    "indications_remboursement": ("Conditions de remboursement", "Cas où le remboursement est accordé (sous conditions)."),
+}
+
+
+def variable(col, info_seul=False):
+    """Libellé en clair d'une colonne, suivi d'un petit « i » qui la définit (le nom technique en dernier recours)."""
+    libelle, definition = VARIABLES.get(col, (col, "Colonne du fichier source."))
+    return [libelle, " ", info(definition)]
+
+
+
 def vue_apercu():
     """Vue d'ensemble : ce qu'on mesure | d'où viennent les données et ce qui se passe | quels médicaments, ce qui manque.
     Tout tient dans un écran ; les graphiques remplissent leur carte (hauteur en CSS)."""
     ex = EPI[(EPI["pays"] == "NO") & (EPI["atc5"] == "J01CA04") & (EPI["debut"] == "2022-10-12")
              & (EPI["cause"] == "Demande en hausse")]
     ex = ex.iloc[0] if len(ex) else EPI.dropna(subset=["fin", "atc5"]).iloc[0]
-    champs = [("Pays", "pays", NOMS[ex["pays"]]),
-              (terme("Substance", LEXIQUE[1][1]), "atc5", f"{NOM_SUBST.get(ex['atc5'], '').capitalize()} ({ex['atc5']})"),
-              ("Début", "debut", f"{ex['debut']:%d/%m/%Y}"),
-              ("Fin", "fin", f"{ex['fin']:%d/%m/%Y}" if pd.notna(ex["fin"]) else "en cours"),
-              ("Durée", "duree_j", f"{ex['duree_j']:.0f} jours" if pd.notna(ex["duree_j"]) else "—"),
-              ("Cause", "cause", ex["cause"])]
-    # Libellé en clair ; le nom technique de la colonne s'affiche au survol (pour qui ouvre ensuite les fichiers)
-    exemple = html.Div([html.Div([html.Span(fr, className="champ"), html.Span(v, className="valeur")],
+    valeurs = {"pays": NOMS[ex["pays"]],
+               "atc5": NOM_SUBST.get(ex["atc5"], ex["atc5"]).capitalize(),
+               "debut": f"{ex['debut']:%d/%m/%Y}",
+               "fin": f"{ex['fin']:%d/%m/%Y}" if pd.notna(ex["fin"]) else "en cours",
+               "duree_j": f"{ex['duree_j']:.0f} jours" if pd.notna(ex["duree_j"]) else "—",
+               "cause": ex["cause"]}
+    # Libellé en clair + « i » qui définit la variable ; le nom technique de la colonne s'affiche au survol
+    exemple = html.Div([html.Div([html.Span(variable(col), className="champ"), html.Span(v, className="valeur")],
                                  className="cellule", title=f"colonne « {col} »")
-                        for fr, col, v in champs], className="ligne-exemple")
+                        for col, v in valeurs.items()], className="ligne-exemple")
     menu_table = html.Div(dcc.Dropdown(OPTIONS_TABLES, "shortage_events", id="table-profil", clearable=False),
                           className="selecteur")
     return html.Div([
-        case("À retenir", [bloc_constats()], classe="c-retenir",
-             droite=html.Span("Quatre questions, quatre réponses · 2019-2025", className="question-projet"),
-             aide="Les 4 résultats principaux. Cliquez-en un pour ouvrir l'onglet qui le montre."),
         case("Le jeu de données", [html.Div(stats_ligne([
             (fmt(len(EPI)), "épisodes"), ("7", "pays (Allemagne : 2024-25)"),
             (fmt(N_SUBST_PENURIE), "substances"),
@@ -531,14 +562,17 @@ def vue_apercu():
              classe="c-chiffres", filtres="fixe",
              aide=f"Épisode = un médicament manquant dans un pays. Dont {fmt(NB_ARRETS)} arrêts définitifs. Une substance compte une seule fois, même avec plusieurs dosages."),
         case("Une ligne = un épisode de pénurie", [exemple], classe="c-exemple",
-             aide="Un épisode : un médicament manquant dans un pays, du début à la fin. Survolez une case pour voir sa colonne."),
+             aide="Un épisode : un médicament manquant dans un pays, du début à la fin. Le « i » de chaque colonne l'explique."),
+        case("À retenir", [bloc_constats()], classe="c-retenir",
+             droite=html.Span("Quatre questions, quatre réponses · 2019-2025", className="question-projet"),
+             aide="Les 4 résultats principaux. Cliquez-en un pour ouvrir l'onglet qui le montre."),
         case("Sept pays, sept sources", [
             html.Div([html.Div(graphe("carte"), className="carte-zone"),
                       html.Div(id="fiche-source", className="fiche-source")], className="carte-et-fiche"),
             ], classe="c-sources", clic="Cliquez un pays", aide="Cliquez un pays : sa source s'affiche et il est mis en avant partout. On compare les évolutions, pas les niveaux."),
         case("Ce qui manque", [
             html.P(id="lecture-manque", className="lecture"),
-            html.Div(id="profil-colonnes", className="defilant")], droite=menu_table, classe="c-manque", filtres="fixe", aide="Part de cases vides, calculée là où le champ existe. En gris : pourquoi le reste est vide."),
+            html.Div(id="profil-colonnes", className="defilant")], droite=menu_table, classe="c-manque", filtres="fixe", aide="Part de cases vides, calculée là où la colonne existe. Le « i » explique chaque colonne ; à droite, pourquoi elle est vide."),
         case("Nouvelles pénuries par année", [
             html.Div([html.P(id="lecture-annees", className="lecture"),
                       html.Div([html.Span([html.Span(className="carre pic"), "pire année"]),
@@ -571,7 +605,7 @@ def profil_table(table):
     sens = lambda c: c.get("structurel") or (SENS_MANQUANT.get(c["colonne"], "") if table == "shortage_events"
                                              else c["resume"])
     lignes = [html.Tr([
-        html.Td(c["colonne"], className="nom-colonne"),
+        html.Td(variable(c["colonne"]), className="nom-colonne"),
         html.Td(html.Div(html.Div(style={"width": f"{min(100, 100 * reel(c) / haut):.0f}%"},
                                   className="barre-pleine" if reel(c) > 0 else ""), className="barre")),
         html.Td(f"{dec(reel(c))} %", className="nombre"),
@@ -596,7 +630,7 @@ def profil_table(table):
 PERIODE_CARTE = ("2020-01", "2025-12")
 NB_BARRES = 8   # barres par graphique de la carte « Médicaments touchés »
 # Les 14 groupes anatomiques de la classification ATC (première lettre du code)
-GROUPES_ATC = {"A": "Digestif et métabolisme", "B": "Sang", "C": "Cardiovasculaire", "D": "Dermatologie",
+GROUPES_ATC = {"A": "Digestif, diabète", "B": "Sang", "C": "Cardiovasculaire", "D": "Dermatologie",
                "G": "Génito-urinaire", "H": "Hormones",
                "J": "Anti-infectieux", "L": "Cancer, immunité", "M": "Muscles et squelette",
                "N": "Système nerveux", "P": "Antiparasitaires", "R": "Respiratoire", "S": "Organes des sens",

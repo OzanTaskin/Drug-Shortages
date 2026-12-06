@@ -265,7 +265,9 @@ input[type=radio]:checked{border:4px solid var(--accent)}
 .grands-chiffres{display:grid;grid-template-columns:repeat(4,max-content);justify-content:space-between;gap:4px 18px;margin:0}
 .grands-chiffres .stat .v{font-size:20px;font-weight:650;letter-spacing:-0.01em}
 .c-exemple .corps-case{justify-content:center}
-.ligne-exemple{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,auto);gap:2px;border-radius:10px;overflow:hidden}
+.ligne-exemple{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,auto);gap:2px}
+.ligne-exemple .cellule:first-child{border-radius:10px 0 0 10px}
+.ligne-exemple .cellule:last-child{border-radius:0 10px 10px 0}
 .ligne-exemple .cellule{display:flex;flex-direction:column;min-width:0;padding:7px 11px;background:var(--carte2);cursor:help}
 .ligne-exemple .champ{font-size:12px;color:var(--texte3)}
 .ligne-exemple .valeur{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -486,3 +488,8 @@ input[type=radio]:checked{border:4px solid var(--accent)}
   .puces-pays,#pays{gap:1px}
   .menu-mois{width:98px}.menu-focus{width:100px}
 }
+
+/* « i » de variable : petit, dans la ligne ; dans la liste défilante, la bulle sort de la zone de défilement */
+.champ .info,.nom-colonne .info{width:15px;height:15px;font-size:10px;margin-left:3px;vertical-align:middle;box-shadow:none}
+.defilant .bulle{position:fixed;top:auto;left:auto;margin-top:6px}
+.ligne-exemple .champ{display:flex;align-items:center;white-space:nowrap}
