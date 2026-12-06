@@ -112,7 +112,7 @@ def profil(chemin, nom):
 
 def ecrire_profils():
     profils = [profil(chemin, nom) for chemin, nom in PROFILS]
-    json.dump(profils, open(DONNEES / "profil.json", "w"), ensure_ascii=False, indent=1)
+    json.dump(profils, open(DONNEES / "profil.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print({p["table"]: (p["lignes"], p["part_manquants"], p["part_manquants_reels"]) for p in profils})
 
 

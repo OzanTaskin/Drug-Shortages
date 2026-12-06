@@ -130,7 +130,7 @@ for chemin, nom, ligne, cles in TABLES:
               else "nombres" if pd.api.types.is_numeric_dtype(k) else "catégories / texte"] += 1
     infos.append({"table": chemin.split("/")[1], "nom": nom, "ligne": ligne, "cles": cles, "lignes": len(t),
                   "colonnes": t.shape[1], "manquants": round(float(t.isna().mean().mean()) * 100, 1), "types": types})
-json.dump(infos, open(DONNEES / "structure.json", "w"), ensure_ascii=False, indent=1)
+json.dump(infos, open(DONNEES / "structure.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
 # --- profil des tables (onglet Vue d'ensemble) : vides réels et vides structurels, voir profil_tables.py ---
 from profil_tables import ecrire_profils

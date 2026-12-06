@@ -24,7 +24,7 @@ tout le reste fonctionne hors ligne.
 
 | Onglet | Question |
 |---|---|
-| Accueil | Le problème, les quatre questions du projet, le mode d'emploi, le parcours des onglets |
+| Accueil | Le sujet, les thèmes explorés et la légende des symboles (« i », « Cliquez », filtres, lexique) |
 | Vue d'ensemble | Que contient le jeu de données ? Les quatre résultats principaux, la carte des 7 sources, ce qui manque |
 | Distributions | Combien de temps dure une pénurie ? Qui est le plus touché ? (une variable à la fois) |
 | Évolution | Le marché est-il saisonnier ? Les pénuries augmentent-elles ? Se propagent-elles d'un pays à l'autre ? |
@@ -51,7 +51,7 @@ python3 lancer.py --tests
 dashboard/
 ├── lancer.py              lanceur en une commande (crée .venv, installe, ouvre le navigateur)
 ├── app.py                 l'application Dash : mise en page, graphiques, interactions
-├── textes_pages.py        textes de l'Accueil et des Sources (questions, mode d'emploi, adresses)
+├── textes_pages.py        textes de la page Sources (organismes, périodes, adresses)
 ├── requirements.txt       dépendances ; requirements-dev.txt : plus pytest
 ├── assets/
 │   └── style.css          thème sombre

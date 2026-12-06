@@ -380,10 +380,11 @@ input[type=radio]:checked{border:4px solid var(--accent)}
 .substance{grid-template-rows:calc((var(--h) - 16px) * .4) calc((var(--h) - 16px) * .6)}
 .substance .c-memes,.substance .c-pays,.substance .c-ventes{grid-column:span 4}
 .substance .c-acp{grid-column:span 12}
-.acp-fusion{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;flex:1;min-height:0}
+.acp-fusion{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:18px;flex:1;min-height:0}
 .acp-graphe,.acp-liste{display:flex;flex-direction:column;min-height:0;min-width:0}
 .acp-graphe .dash-graph,.acp-graphe .graphe-souple{flex:1;min-height:0}
-.titre-matrice{display:flex;align-items:center;gap:8px;margin-top:14px}
+.titre-matrice{display:flex;align-items:center;gap:8px}
+.titre-atypiques{margin-top:14px}
 .acp-liste #matrice-corr{flex:1;min-height:150px}
 .acp-liste{border-left:1px solid var(--bord, rgba(255,255,255,.08));padding-left:16px}
 .substance-comparaison{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(340px,.8fr);gap:18px}
@@ -497,39 +498,38 @@ input[type=radio]:checked{border:4px solid var(--accent)}
 
 /* « i » de variable : petit, dans la ligne ; dans la liste défilante, la bulle sort de la zone de défilement */
 .champ .info,.nom-colonne .info{width:15px;height:15px;font-size:10px;margin-left:3px;vertical-align:middle;box-shadow:none}
-.defilant .bulle{position:fixed;top:auto;left:auto;margin-top:6px}
+.defilant .bulle{position:fixed;top:auto;left:auto;margin-top:6px;z-index:500;background:#2b303a}
 .ligne-exemple .champ{display:flex;align-items:center;white-space:nowrap}
 
 /* Les phrases de lecture sont masquées partout, sauf ici : la réponse doit se lire sans effort */
 .c-subst .lecture{display:block;margin:0 0 2px;font-size:13px;color:#fff}
 
-/* ---------- Accueil : peu de texte, gros caractères ---------- */
-.accueil{grid-template-rows:auto auto auto;align-content:start;gap:22px}
-.c-hero{grid-column:1 / -1;padding:34px 36px 28px;border-radius:var(--rayon);
+/* ---------- Accueil : le sujet, puis la légende des symboles ---------- */
+.accueil{grid-template-rows:auto auto auto;align-content:start;gap:16px}
+.c-hero{grid-column:1 / -1;padding:24px 36px 22px;border-radius:var(--rayon);
   background:linear-gradient(120deg,rgba(91,139,236,.18),rgba(91,139,236,.04) 60%,transparent),var(--carte)}
-.surtitre{font-size:12px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
-.titre-accueil{margin:12px 0 10px;font-size:36px;line-height:1.15;font-weight:650;letter-spacing:-0.02em;color:#fff;max-width:1100px}
-.intro-accueil{margin:0 0 24px;font-size:18px;color:var(--texte2)}
-.c-hero .stat .l{font-size:13px}
-.c-hero .stat .v{font-size:30px;font-weight:650}
-.c-hero .stats{gap:6px 56px;margin:0}
-.accueil .c-questions{grid-column:span 7}
-.accueil .c-emploi{grid-column:span 5}
-.accueil .case{padding:22px 26px}
-.accueil .titre-case{font-size:16px}
-.liste-questions{display:flex;flex-direction:column;margin-top:6px}
-.question-accueil{display:flex;align-items:center;gap:14px;width:100%;padding:16px 4px;border:none;
-  border-top:1px solid var(--filet);background:none;color:var(--texte);text-align:left;cursor:pointer}
-.question-accueil:first-child{border-top:none}
-.question-accueil:hover .q-titre{color:var(--accent)}
-.q-titre{font-size:19px;line-height:1.25;font-weight:600;color:#fff;transition:color .15s}
-.q-texte{font-size:14px;color:var(--texte3);margin-top:2px}
-.q-fleche{margin-left:auto;font-size:18px;color:var(--accent)}
-.mode-emploi{margin:6px 0 0;padding:0;list-style:none;display:flex;flex-direction:column}
-.mode-emploi li{display:flex;flex-direction:column;gap:2px;padding:16px 4px;border-top:1px solid var(--filet)}
-.mode-emploi li:first-child{border-top:none}
-.mode-emploi b{font-size:19px;font-weight:600;color:#fff}
-.mode-emploi span{font-size:14px;color:var(--texte3)}
+.titre-accueil{margin:0;font-size:38px;line-height:1.15;font-weight:650;letter-spacing:-0.02em;color:#fff}
+.sous-titre-accueil{margin-top:8px;font-size:19px;font-weight:600;color:#9db9f5}
+.accueil .c-themes{grid-column:1 / -1;padding:22px 26px}
+.accueil .c-themes .titre-case{font-size:16px}
+.textes-accueil{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px}
+.titre-texte{margin:0 0 8px;font-size:16px;font-weight:600;color:#fff}
+.textes-accueil p{margin:0;font-size:14.5px;line-height:1.6;color:var(--texte2)}
+.accueil .c-symboles{grid-column:1 / -1;padding:22px 26px}
+.accueil .c-symboles .titre-case{font-size:16px}
+.legende-symboles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;margin-top:8px}
+.ligne-symbole{display:grid;grid-template-columns:170px minmax(0,1fr);align-items:center;gap:18px;padding:15px 4px;
+  border-top:1px solid var(--filet)}
+.ligne-symbole:nth-child(-n+2){border-top:none}
+.ligne-symbole{padding:10px 4px}
+.signe{display:flex;align-items:center}
+.signe .puce{font-size:13px}
+.puce-lexique .symbole.symbole-onglets{-webkit-mask:var(--m-grille) center/contain no-repeat;mask:var(--m-grille) center/contain no-repeat}
+.puce-en-avant{font-size:11.5px !important;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--texte2)}
+.sens{font-size:14px;line-height:1.4;color:var(--texte2)}
+.puce-lexique{color:var(--texte);gap:8px}
+.puce-lexique .symbole{width:16px;height:16px;background:currentColor;-webkit-mask:var(--m-livre) center/contain no-repeat;
+  mask:var(--m-livre) center/contain no-repeat}
 
 /* ---------- Sources : un tableau lisible par registre, puis la méthode ---------- */
 .sources{grid-template-columns:1fr;align-content:start}
@@ -549,6 +549,6 @@ input[type=radio]:checked{border:4px solid var(--accent)}
 .point-source b{font-size:14px;color:#fff}
 .point-source span{font-size:13px;color:var(--texte3);line-height:1.5}
 .note-ecartees{margin:14px 0 0;font-size:12.5px;color:var(--texte3)}
-@media (max-width:1200px){.accueil .c-questions,.accueil .c-emploi{grid-column:1 / -1}
-  .ligne-source{grid-template-columns:90px 1fr}.ligne-source .col-2,.ligne-source .col-3{grid-column:2}
-  .points-source{grid-template-columns:1fr}}
+@media (max-width:1200px){.ligne-source{grid-template-columns:90px 1fr}.ligne-source .col-2,.ligne-source .col-3{grid-column:2}
+  .points-source{grid-template-columns:1fr}
+  .legende-symboles,.textes-accueil{grid-template-columns:1fr}.ligne-symbole:nth-child(2){border-top:1px solid var(--filet)}}

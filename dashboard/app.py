@@ -16,7 +16,7 @@ from scipy.cluster.hierarchy import leaves_list, linkage
 from scipy.stats import pearsonr, skew, spearmanr
 
 from analyse.profils_jeux import LIBELLES, jeu_substances
-from textes_pages import COMMENT, COMPLEMENTS, ECARTEES, MODE_EMPLOI, QUESTIONS_PROJET, REGISTRES
+from textes_pages import COMMENT, COMPLEMENTS, ECARTEES, REGISTRES
 
 DONNEES = Path(__file__).resolve().parent / "donnees"
 
@@ -179,8 +179,8 @@ VARS_SUBST = {
 }
 
 OPTIONS_MOIS = [{"label": m.strftime("%m/%Y"), "value": m.strftime("%Y-%m")} for m in TOUS_MOIS]
-VUES = [("accueil", "Accueil"), ("apercu", "Vue d'ensemble"), ("distributions", "Distributions"),
-        ("evolution", "Évolution"), ("relations", "Relations"), ("gravite", "Gravité (France)"),
+VUES = [("accueil", "Accueil"), ("apercu", "Vue d'ensemble"), ("distributions", "Distributions"), ("evolution", "Évolution"),
+        ("relations", "Relations"), ("gravite", "Gravité (France)"),
         ("substance", "Substance"), ("constats", "Conclusions"), ("sources", "Sources")]
 
 # Vocabulaire expliqué en mots simples (lexique de la barre latérale et bulles des termes)
@@ -502,7 +502,7 @@ def bloc_constats():
                      for n, (v, t, k, o) in enumerate(constats())], className="constats")
 
 
-# Chaque variable en clair : (libellé, définition). Affichée par un petit « i » dans « Une ligne = un épisode » et « Ce qui manque ».
+# Chaque variable en clair : (libellé, définition). Affichée par un petit « i » dans « Une ligne = un épisode » et « Données manquantes ».
 VARIABLES = {
     "pays": ("Pays", "Pays dont l'agence du médicament a publié la pénurie."),
     "atc5": ("Substance", "Principe actif, repéré par son code ATC international (J01CA04 = amoxicilline)."),
@@ -571,7 +571,7 @@ def vue_apercu():
             html.Div([html.Div(graphe("carte"), className="carte-zone"),
                       html.Div(id="fiche-source", className="fiche-source")], className="carte-et-fiche"),
             ], classe="c-sources", clic="Cliquez un pays", aide="Cliquez un pays : sa source s'affiche et il est mis en avant partout. On compare les évolutions, pas les niveaux."),
-        case("Ce qui manque", [
+        case("Données manquantes", [
             html.P(id="lecture-manque", className="lecture"),
             html.Div(id="profil-colonnes", className="defilant")], droite=menu_table, classe="c-manque", filtres="fixe", aide="Part de cases vides, calculée là où la colonne existe. La plupart des vides dépendent du pays qui publie (manque lié à une variable observée, MAR) : on ne les remplace pas, on compare là où la colonne existe. Le « i » explique chaque colonne ; à droite, pourquoi elle est vide."),
         case("Nouvelles pénuries par année", [
@@ -610,8 +610,7 @@ def profil_table(table):
         html.Td(html.Div(html.Div(style={"width": f"{min(100, 100 * reel(c) / haut):.0f}%"},
                                   className="barre-pleine" if reel(c) > 0 else ""), className="barre")),
         html.Td(f"{dec(reel(c))} %", className="nombre"),
-        html.Td(sens(c), className="secondaire")],
-        title=f"{dec(c['manquant'])} % de cases vides sur toute la table") for c in cols]
+        html.Td(sens(c), className="secondaire")]) for c in cols]
     if completes:
         lignes.append(html.Tr([html.Td(f"{len(completes)} autres colonnes", className="nom-colonne"),
                                html.Td(), html.Td("0\u00a0%", className="nombre"),
@@ -1908,7 +1907,7 @@ CAUSES_COURTES = {"Production / qualité": "Production", "Distribution / capacit
                   "Réglementaire / sécurité": "Régle-<br>mentaire", "Autre": "Autre", "Non renseignée": "Non<br>renseignée"}
 
 
-RECHERCHE = json.loads((DONNEES / "recherche.json").read_text())
+RECHERCHE = json.loads((DONNEES / "recherche.json").read_text(encoding="utf-8"))
 
 
 def pct(x, d=1):
@@ -2386,16 +2385,16 @@ def vue_substance():
             html.Div([
                 html.Div([html.P(JEU.lecture_axes, className="histoire"), graphe_fixe("acp", fig_acp_points(JEU))],
                          className="acp-graphe"),
-                html.Div([html.P([html.B(f"{int(JEU.profils.base['atypique'].sum())} substances"),
-                                  " ne ressemblent à aucune autre"], className="histoire"),
-                          liste_atypiques(JEU),
-                          html.Div([html.Span("Les variables deux à deux", className="titre-petit"),
+                html.Div([html.Div([html.Span("Les variables deux à deux", className="titre-petit"),
                                     info("Corrélation de Spearman entre les six variables (−1 à 1). Bleu : elles "
                                          "montent ensemble ; rouge : l'une monte quand l'autre baisse. Les cases sont "
                                          "rangées par clustering hiérarchique (comme une clustermap) : les variables "
                                          "liées sont voisines. Le nuage d'une paire : onglet Relations.")],
                                    className="titre-matrice"),
-                          graphe_fixe("matrice-corr", fig_matrice_corr())], className="acp-liste"),
+                          graphe_fixe("matrice-corr", fig_matrice_corr()),
+                          html.P([html.B(f"{int(JEU.profils.base['atypique'].sum())} substances"),
+                                  " ne ressemblent à aucune autre"], className="histoire titre-atypiques"),
+                          liste_atypiques(JEU)], className="acp-liste"),
             ], className="acp-fusion")],
              classe="c-acp", filtres="fixe", clic="Cliquez une substance",
              aide=f"Un point = une substance vendue en France ({fmt(len(JEU.profils.base))}). Couleur : {JEU.profils.k} groupes (k-means, nombre choisi par le score de silhouette : {dec(JEU.profils.silhouette, 2)}). Flèches : poids des variables sur les axes. Cercle rouge et liste : les plus atypiques (Isolation Forest). Cliquez un point pour ouvrir la fiche."),
@@ -2885,35 +2884,57 @@ def vue_constats():
     ], className="ecran conclusions-vue")
 
 
-# ================================================================== Accueil et Sources
-PAGES_SANS_FILTRES = ("constats", "accueil", "sources")
+# ================================================================== Sources
+PAGES_SANS_FILTRES = ("accueil", "constats", "sources")
 
 
-def lien_onglet(cle, contenu, classe, rang):
-    """Bouton qui ouvre un onglet (même mécanisme que « À retenir »)."""
-    return html.Button(contenu, id={"type": "aller", "v": cle, "i": f"{classe}{rang}"}, className=classe,
-                       title=f"Ouvrir l'onglet {dict(VUES)[cle]}")
+def symbole(signe, texte):
+    """Une ligne de la légende de l'accueil : le symbole tel qu'il apparaît dans le dashboard, puis à quoi il sert."""
+    return html.Div([html.Div(signe, className="signe"), html.Div(texte, className="sens")], className="ligne-symbole")
 
 
 def vue_accueil():
-    """Accueil : le problème en une phrase, les quatre questions, le mode d'emploi en quatre mots."""
-    chiffres = stats_ligne([(fmt(len(EPI)), "épisodes de pénurie"), ("7", "pays"),
-                            (fmt(N_SUBST_PENURIE), "substances"), ("2019–2025", "période")])
+    """Accueil : le sujet, les thèmes explorés, et la légende des symboles du dashboard."""
+    filtre = html.Span([html.Span(className="point-filtre"), "7 pays · 2019-2025"], className="puce")
+    fixe = html.Span("non filtrée", className="puce puce-fixe")
+    lexique = html.Span([html.Span(className="symbole symbole-lexique"), "Lexique"], className="puce puce-lexique")
+    onglets = html.Span([html.Span(className="symbole symbole-onglets"), "Onglets"], className="puce puce-lexique")
+    en_avant = html.Span("En avant", className="puce puce-en-avant")
     return html.Div([
         html.Section([
-            html.Div("Projet DALAS · Analyse exploratoire", className="surtitre"),
-            html.H1("Les pénuries de médicaments augmentent-elles en Europe ?", className="titre-accueil"),
-            html.P(["Nous avons réuni les registres de ", html.B("7 pays"), ", dont la ", html.B("France"), "."],
-                   className="intro-accueil"),
-            html.Div(chiffres, className="stats grands-chiffres"),
+            html.H1("Les pénuries de médicaments en Europe", className="titre-accueil"),
+            html.Div("Analyse exploratoire de sept registres nationaux · focus sur la France", className="sous-titre-accueil"),
         ], className="c-hero"),
-        case("Nos quatre questions", [html.Div([
-            lien_onglet(k, [html.Div([html.Div(q, className="q-titre"), html.Div(t, className="q-texte")]),
-                            html.Span("→", className="q-fleche")], "question-accueil", n)
-            for n, q, t, k in QUESTIONS_PROJET], className="liste-questions")],
-             classe="c-questions", aide="Cliquez une question : l'onglet qui y répond s'ouvre."),
-        case("Comment l'utiliser", [html.Ul([html.Li([html.B(t), html.Span(x)]) for t, x in MODE_EMPLOI],
-                                            className="mode-emploi")], classe="c-emploi"),
+        html.Section([html.Div([
+            html.Div([html.H3("Enjeux de santé publique", className="titre-texte"),
+                      html.P("Une pénurie de médicament interrompt la continuité des soins : le patient doit différer "
+                             "son traitement, le modifier ou recourir à une alternative thérapeutique parfois moins "
+                             "adaptée, et certaines molécules n'en ont aucune. Médecins et pharmaciens doivent en "
+                             "outre organiser les substitutions. En France, les déclarations de rupture ou de risque "
+                             "de rupture adressées à l'ANSM sont passées d'environ 1 500 en 2019 à près de 3 900 en "
+                             "2025.")]),
+            html.Div([html.H3("Problématique et démarche", className="titre-texte"),
+                      html.P("À partir des registres officiels de sept agences nationales du médicament, nous étudions "
+                             "la dynamique temporelle des pénuries, leur concentration sur certaines substances, leur "
+                             "durée et leur propagation entre pays. La France constitue le cas central : c'est le seul "
+                             "pays pour lequel nous disposons de l'ensemble des médicaments commercialisés et de leurs "
+                             "volumes de vente. L'analyse y est prolongée à la gravité des épisodes (une alerte "
+                             "précède-t-elle une rupture avérée ?) et aux causes déclarées par les laboratoires.")]),
+        ], className="textes-accueil")], className="case c-themes"),
+        case("Guide de lecture", [html.Div([
+            symbole(info("Comme ceci : chaque carte a son « i »."), "Au survol, le « i » précise ce que représente la carte et comment l'interpréter."),
+            symbole(action("Cliquez un pays"), "Le graphique est interactif : un clic met un élément en avant ou en ouvre le détail."),
+            symbole(filtre, "La carte dépend des filtres globaux (période, pays) ; l'étiquette rappelle leur valeur."),
+            symbole(fixe, "La carte porte sur l'ensemble des données et ne dépend pas des filtres."),
+            symbole(terme("mot souligné", "Comme ceci : la définition s'affiche au survol."),
+                    "Terme technique : sa définition s'affiche au survol."),
+            symbole(onglets, "Barre latérale : les onglets, ordonnés du général (Vue d'ensemble) au particulier "
+                             "(Substance), puis les conclusions et les sources."),
+            symbole(lexique, "En bas de la barre latérale : définitions des notions statistiques et du vocabulaire "
+                             "du domaine."),
+            symbole(en_avant, "« En avant » : met un pays en évidence dans tous les graphiques ; ↺ rétablit les "
+                              "filtres d'origine."),
+        ], className="legende-symboles")], classe="c-symboles"),
     ], className="ecran accueil")
 
 

@@ -49,6 +49,10 @@ def preparer_environnement(avec_tests):
 
 
 def main():
+    # Console sans UTF-8 (anciens terminaux Windows, locale C) : remplacer un accent illisible plutôt que planter
+    for flux in (sys.stdout, sys.stderr):
+        if hasattr(flux, "reconfigure"):
+            flux.reconfigure(errors="replace")
     if sys.version_info < (3, 11):
         sys.exit(f"Python 3.11 ou plus récent est nécessaire (version actuelle : {sys.version.split()[0]}).")
     avec_tests = "--tests" in sys.argv[1:]

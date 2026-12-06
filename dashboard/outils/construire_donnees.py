@@ -258,8 +258,8 @@ def recherche() -> None:
     """Résultats des analyses de recherche (dataset/analyse) repris tels quels pour l'onglet Relations :
     diffusion aux substituts (`analyse.diffusion`) et cascade dans un laboratoire (`analyse.cascade_laboratoire`)."""
     res = DATA / "resultats"
-    diff = json.loads((res / "diffusion.json").read_text())
-    casc = json.loads((res / "cascade_laboratoire.json").read_text())
+    diff = json.loads((res / "diffusion.json").read_text(encoding="utf-8"))
+    casc = json.loads((res / "cascade_laboratoire.json").read_text(encoding="utf-8"))
     cles = ("moyenne", "bas", "haut")
     sortie = {
         "diffusion": [{"source": s["source"], "evenements": s["evenements"],

@@ -1,24 +1,8 @@
-"""Textes des deux pages de lecture (Accueil et Sources). Données pures : aucune dépendance à l'application.
+"""Textes de la page Sources. Données pures : aucune dépendance à l'application.
 
 Les sources sont écrites ici, et non lues dans le dataset, pour que le dashboard reste autonome une fois zippé.
 Chaque adresse est celle utilisée par le code de collecte (dataset/collecte).
 """
-
-# (numéro, question, précision courte, onglet qui y répond)
-QUESTIONS_PROJET = [
-    ("1", "Les pénuries augmentent-elles ?", "Par année et par pays", "evolution"),
-    ("2", "Quels médicaments manquent ?", "Familles et substances", "substance"),
-    ("3", "Combien de temps dure une pénurie ?", "Médiane et durées longues", "distributions"),
-    ("4", "Peut-on les voir venir ?", "Alerte puis rupture, en France", "gravite"),
-]
-
-# (titre de l'étape, texte très court)
-MODE_EMPLOI = [
-    ("Choisir", "un onglet à gauche"),
-    ("Filtrer", "période et pays, en haut"),
-    ("Cliquer", "les cartes « Cliquez »"),
-    ("Survoler", "le « i » pour comprendre"),
-]
 
 # Registres de pénuries, un par pays : (pays, agence, ce qu'elle publie, période suivie, adresse, comment on l'a obtenue)
 REGISTRES = [
