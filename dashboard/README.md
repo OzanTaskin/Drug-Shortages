@@ -20,10 +20,11 @@ http://127.0.0.1:8050. Si ce port est occupé, il en choisit un autre et l'affic
 Si le navigateur ne s'ouvre pas, copier l'adresse affichée dans le terminal. Le fond de la carte demande Internet ;
 tout le reste fonctionne hors ligne.
 
-## Contenu : sept onglets
+## Contenu : neuf onglets
 
 | Onglet | Question |
 |---|---|
+| Accueil | Le problème, les quatre questions du projet, le mode d'emploi, le parcours des onglets |
 | Vue d'ensemble | Que contient le jeu de données ? Les quatre résultats principaux, la carte des 7 sources, ce qui manque |
 | Distributions | Combien de temps dure une pénurie ? Qui est le plus touché ? (une variable à la fois) |
 | Évolution | Le marché est-il saisonnier ? Les pénuries augmentent-elles ? Se propagent-elles d'un pays à l'autre ? |
@@ -31,6 +32,7 @@ tout le reste fonctionne hors ligne.
 | Gravité (France) | Une alerte annonce-t-elle une rupture ? Une rupture dure-t-elle plus qu'une tension ? |
 | Substance | Fiche d'une substance, ACP et substances atypiques |
 | Conclusions | Huit constats en un visuel chacun |
+| Sources | Les sept registres et les références : organisme, contenu, période, adresse, mode de collecte |
 
 Les filtres du haut (période, pays, « en avant ») s'appliquent aux cartes marquées d'une pastille de filtre ; les autres
 sont indiquées « non filtrée ». Le point « i » de chaque carte explique comment la lire.
@@ -41,7 +43,7 @@ sont indiquées « non filtrée ». Le point « i » de chaque carte explique co
 python3 lancer.py --tests
 ```
 
-49 tests (analyse multivariée, formats, figures avec filtres limites, construction de chaque onglet).
+50 tests (analyse multivariée, formats, figures avec filtres limites, construction de chaque onglet).
 
 ## Arborescence
 
@@ -49,6 +51,7 @@ python3 lancer.py --tests
 dashboard/
 ├── lancer.py              lanceur en une commande (crée .venv, installe, ouvre le navigateur)
 ├── app.py                 l'application Dash : mise en page, graphiques, interactions
+├── textes_pages.py        textes de l'Accueil et des Sources (questions, mode d'emploi, adresses)
 ├── requirements.txt       dépendances ; requirements-dev.txt : plus pytest
 ├── assets/
 │   └── style.css          thème sombre
@@ -60,7 +63,7 @@ dashboard/
 │   ├── construire_donnees.py
 │   ├── preparer_donnees.py
 │   └── profil_tables.py
-└── tests/                 tests pytest (49)
+└── tests/                 tests pytest (50)
 ```
 
 ## À garder en tête

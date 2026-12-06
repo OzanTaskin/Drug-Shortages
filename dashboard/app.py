@@ -16,6 +16,7 @@ from scipy.cluster.hierarchy import leaves_list, linkage
 from scipy.stats import pearsonr, skew, spearmanr
 
 from analyse.profils_jeux import LIBELLES, jeu_substances
+from textes_pages import COMMENT, COMPLEMENTS, ECARTEES, MODE_EMPLOI, QUESTIONS_PROJET, REGISTRES
 
 DONNEES = Path(__file__).resolve().parent / "donnees"
 
@@ -178,9 +179,9 @@ VARS_SUBST = {
 }
 
 OPTIONS_MOIS = [{"label": m.strftime("%m/%Y"), "value": m.strftime("%Y-%m")} for m in TOUS_MOIS]
-VUES = [("apercu", "Vue d'ensemble"), ("distributions", "Distributions"), ("evolution", "Évolution"),
-        ("relations", "Relations"), ("gravite", "Gravité (France)"), ("substance", "Substance"),
-        ("constats", "Conclusions")]
+VUES = [("accueil", "Accueil"), ("apercu", "Vue d'ensemble"), ("distributions", "Distributions"),
+        ("evolution", "Évolution"), ("relations", "Relations"), ("gravite", "Gravité (France)"),
+        ("substance", "Substance"), ("constats", "Conclusions"), ("sources", "Sources")]
 
 # Vocabulaire expliqué en mots simples (lexique de la barre latérale et bulles des termes)
 LEXIQUE = [
@@ -233,7 +234,7 @@ app.layout = html.Div([
                             html.Div("Médicaments · Europe", className="sous-marque")])], className="marque"),
         html.Nav(dcc.Tabs([dcc.Tab(label=t, value=k, className="onglet", selected_className="onglet--actif")
                            for k, t in VUES],
-                          value="apercu", id="onglet", vertical=True, className="onglets", parent_className="onglets-parent"),
+                          value="accueil", id="onglet", vertical=True, className="onglets", parent_className="onglets-parent"),
                  **{"aria-label": "Vues"}),
         html.Details([
             html.Summary([html.Span(className="symbole symbole-lexique", **{"aria-hidden": "true"}), "Lexique"],
@@ -572,7 +573,7 @@ def vue_apercu():
             ], classe="c-sources", clic="Cliquez un pays", aide="Cliquez un pays : sa source s'affiche et il est mis en avant partout. On compare les évolutions, pas les niveaux."),
         case("Ce qui manque", [
             html.P(id="lecture-manque", className="lecture"),
-            html.Div(id="profil-colonnes", className="defilant")], droite=menu_table, classe="c-manque", filtres="fixe", aide="Part de cases vides, calculée là où la colonne existe. Le « i » explique chaque colonne ; à droite, pourquoi elle est vide."),
+            html.Div(id="profil-colonnes", className="defilant")], droite=menu_table, classe="c-manque", filtres="fixe", aide="Part de cases vides, calculée là où la colonne existe. La plupart des vides dépendent du pays qui publie (manque lié à une variable observée, MAR) : on ne les remplace pas, on compare là où la colonne existe. Le « i » explique chaque colonne ; à droite, pourquoi elle est vide."),
         case("Nouvelles pénuries par année", [
             html.Div([html.P(id="lecture-annees", className="lecture"),
                       html.Div([html.Span([html.Span(className="carre pic"), "pire année"]),
@@ -963,16 +964,26 @@ def fig_survie(debut, fin, pays, actif):
     if d.empty:
         return fig, "Aucun pays sélectionné."
     actif = actif if actif in pays else None
-    for p in [x for x in pays if x != actif] + ([actif] if actif else []):
+    # Une courbe par pays s'emmêle : on montre l'écart entre pays en bande (du plus court au plus long), la courbe
+    # de l'ensemble en trait épais, et le pays mis en avant en couleur.
+    grille = np.logspace(0, np.log10(3650), 90)
+    courbes = {}
+    for p in pays:
         g = d[d["pays"] == p]
-        if len(g) < 30:
-            continue
-        ut, s = kaplan_meier(g["duree_j"].clip(lower=1), g["e"])
-        mis = p == actif
-        fig.add_scatter(x=ut, y=100 * s, mode="lines", line=dict(color=COULEURS[p], width=3 if mis else 1.5,
-                                                                  shape="hv"),
-                        opacity=1 if mis else (0.18 if actif else 0.5), name=NOMS[p], showlegend=False,
-                        hovertemplate=f"{NOMS[p]} : %{{y:.0f}} % encore en cours après %{{x:.0f}} j<extra></extra>")
+        if len(g) >= 30:
+            ut_p, s_p = kaplan_meier(g["duree_j"].clip(lower=1), g["e"])
+            courbes[p] = (ut_p, s_p, np.array([100 * survie_a(ut_p, s_p, t) for t in grille]))
+    if len(courbes) > 1:
+        valeurs = np.vstack([c[2] for c in courbes.values()])
+        fig.add_scatter(x=grille, y=valeurs.max(axis=0), mode="lines", line=dict(width=0), showlegend=False,
+                        hoverinfo="skip")
+        fig.add_scatter(x=grille, y=valeurs.min(axis=0), mode="lines", line=dict(width=0), fill="tonexty",
+                        fillcolor=transparence(ACCENT, 0.22), showlegend=False, hoverinfo="skip")
+    if actif in courbes:
+        ut_a, s_a, _ = courbes[actif]
+        fig.add_scatter(x=ut_a, y=100 * s_a, mode="lines", line=dict(color=COULEURS[actif], width=3, shape="hv"),
+                        name=NOMS[actif], showlegend=False,
+                        hovertemplate=f"{NOMS[actif]} : %{{y:.0f}} % encore en cours après %{{x:.0f}} j<extra></extra>")
     ut, s = kaplan_meier(d["duree_j"].clip(lower=1), d["e"])
     fig.add_scatter(x=ut, y=100 * s, mode="lines", line=dict(color=ENCRE, width=3, shape="hv"), name="ensemble",
                     showlegend=False, hovertemplate="Ensemble : %{y:.0f} % encore en cours après %{x:.0f} j<extra></extra>")
@@ -984,10 +995,11 @@ def fig_survie(debut, fin, pays, actif):
                         hoverinfo="skip")
         fig.add_annotation(x=np.log10(med), y=50, text=f"moitié terminée : {med:.0f} j", showarrow=False,
                            xanchor="left", yanchor="bottom", xshift=6, yshift=2, font=dict(color=ENCRE, size=12))
-    if actif:
-        fig.add_annotation(xref="paper", x=1, y=100, yanchor="top", xanchor="right", showarrow=False,
-                           text=f"<span style='color:{COULEURS[actif]}'>━</span> {NOMS[actif]}   ━ ensemble",
-                           font=dict(color=ENCRE, size=12))
+    legende = "<span style='color:#5a8ee6'>▮</span> écart entre pays   ━ ensemble"
+    if actif in courbes:
+        legende = f"<span style='color:{COULEURS[actif]}'>━</span> {NOMS[actif]}   " + legende
+    fig.add_annotation(xref="paper", x=1, y=100, yanchor="top", xanchor="right", showarrow=False, text=legende,
+                       font=dict(color=ENCRE, size=12))
     mise_en_page(fig, None, hovermode="closest",
                  xaxis=dict(type="log", tickvals=TICK_J, ticktext=TICK_T, range=[0, np.log10(3650)],
                             title="durée"),
@@ -1655,28 +1667,38 @@ AMOXICILLINE = "J01CA04"
 
 
 def fig_amoxicilline_lien():
-    """Ventes françaises d'amoxicilline (haut) et pays avec une nouvelle pénurie chaque mois (bas), sur la même échelle de temps."""
+    """Amoxicilline : ventes françaises (haut) et nombre de pays en nouvelle pénurie chaque mois (bas), même échelle de temps."""
     mois = pd.date_range("2021-07-01", "2024-06-01", freq="MS")
     ventes = CONSO_M[CONSO_M["atc5"] == AMOXICILLINE].set_index("mois")["boites"].reindex(mois)
     d = DEB[(DEB["atc5"] == AMOXICILLINE) & DEB["pays"].isin(PAYS_COMPLETS)]
     pays = d.groupby("mois")["pays"].nunique().reindex(mois, fill_value=0)
-    fig = make_subplots(rows=2, cols=1, shared_xaxes=True, row_heights=[0.55, 0.45], vertical_spacing=0.1)
+    saut = pd.Timestamp("2022-10-01")   # le mois où les ventes bondissent
+    fig = make_subplots(rows=2, cols=1, shared_xaxes=True, row_heights=[0.5, 0.5], vertical_spacing=0.22)
     fig.add_scatter(x=mois, y=ventes.rolling(3, center=True, min_periods=2).mean(), mode="lines", row=1, col=1,
-                    line=dict(color=ACCENT, width=3, shape="spline", smoothing=1.0), fill="tozeroy", fillcolor="rgba(91,139,236,.12)",
-                    hovertemplate="%{x|%m/%Y} : %{y:,.0f} boîtes<extra></extra>")
-    fig.add_bar(x=mois, y=pays, row=2, col=1, marker_color="#e0705f", hovertemplate="%{x|%m/%Y} : %{y} pays<extra></extra>")
-    for ligne in (1, 2):
-        fig.add_vrect(x0=HIVER[0] - pd.Timedelta(days=15), x1=HIVER[1] + pd.Timedelta(days=15), fillcolor="#c98a5e", opacity=0.12,
-                      line_width=0, row=ligne, col=1)
-    fig.update_yaxes(title_text="boîtes / mois", rangemode="tozero", tickformat="~s", row=1, col=1)
-    fig.update_yaxes(title_text="pays touchés", rangemode="tozero", dtick=2, row=2, col=1)
-    mise_en_page(fig, None, margin=dict(l=10, r=10, t=4, b=10), showlegend=False, bargap=0.25, hovermode="x")
-    avant = ventes[pd.Timestamp("2022-09-01")]
-    pic_mois = ventes["2022-10-01":"2023-01-01"].idxmax()
-    base = pays["2022-01-01":"2022-09-01"].mean()
-    apres = pays["2022-10-01":"2023-06-01"].max()
-    phrase = [html.B(f"Ventes +{100 * (ventes[pic_mois] / avant - 1):.0f} % dès {MOIS_NOMS[pic_mois.month - 1]} {pic_mois.year}"),
-              f" · pays en nouvelle pénurie : {dec(base, 0)} → {apres} par mois"]
+                    line=dict(color=ACCENT, width=3, shape="spline", smoothing=1.0), fill="tozeroy",
+                    fillcolor="rgba(91,139,236,.12)", hovertemplate="%{x|%m/%Y} : %{y:,.0f} boîtes<extra></extra>")
+    fig.add_bar(x=mois, y=pays, row=2, col=1, marker_color="#e0705f",
+                hovertemplate="%{x|%m/%Y} : %{y} pays en nouvelle pénurie<extra></extra>")
+    for ligne, ref in ((1, "y domain"), (2, "y2 domain")):
+        fig.add_vrect(x0=HIVER[0] - pd.Timedelta(days=15), x1=HIVER[1] + pd.Timedelta(days=15), fillcolor="#c98a5e",
+                      opacity=0.12, line_width=0, row=ligne, col=1)
+        fig.add_shape(type="line", x0=saut, x1=saut, y0=0, y1=1, xref="x", yref=ref, line=dict(color=ENCRE, width=1.2, dash="dot"))
+    # Le titre de chaque panneau est écrit dans le graphique : on sait tout de suite ce qu'on regarde
+    for xref, yref, texte in (("x", "y domain", "<b>Ventes en France</b> (boîtes par mois)"),
+                              ("x2", "y2 domain", "<b>Pays avec une nouvelle pénurie</b> (sur 6)")):
+        fig.add_annotation(x=mois[0], y=1.04, xref=xref, yref=yref, text=texte, showarrow=False, xanchor="left",
+                           yanchor="bottom", font=dict(color=ENCRE, size=12.5))
+    fig.add_annotation(x=saut, y=0.02, xref="x", yref="y domain", text="oct. 2022", showarrow=False, xanchor="right",
+                       xshift=-5, yanchor="bottom", font=dict(color=ENCRE, size=12))
+    fig.update_yaxes(rangemode="tozero", tickformat="~s", row=1, col=1)
+    fig.update_yaxes(rangemode="tozero", dtick=2, row=2, col=1)
+    mise_en_page(fig, None, margin=dict(l=10, r=10, t=22, b=10), showlegend=False, bargap=0.25, hovermode="x")
+    avant = ventes["2022-01-01":"2022-09-01"].mean()
+    apres = ventes["2022-10-01":"2022-12-01"].mean()
+    p_avant = pays["2022-01-01":"2022-09-01"].mean()
+    p_apres = pays["2022-12-01":"2023-06-01"].mean()
+    phrase = [html.B(f"Ventes +{100 * (apres / avant - 1):.0f} %"), f" dès oct. 2022 · pays touchés par mois : "
+              f"{dec(p_avant, 0)} avant, {dec(p_apres, 0)} après"]
     return fig, phrase
 
 
@@ -1691,19 +1713,16 @@ def vue_evolution():
             html.P(id="lecture-indice", className="lecture"), graphe("indice"),
             ],
              classe="c-indice", filtres="pp",
-             droite=dcc.RadioItems([{"label": " dans le temps", "value": "temps"},
-                                    {"label": " par mois de l'année", "value": "saison"}], "temps", id="vue-indice",
-                                   inline=True, className="radio-echelle"),
-             aide="Indice 2021 = 100 : 150 = 50 % de nouvelles pénuries en plus qu'en 2021. Trait blanc : pays médian ; bande bleue : la moitié des pays ; bande orange : hiver 2022-23. « Par mois de l'année » : rouge = plus de pénuries que la moyenne de l'année."
+             aide="Indice 2021 = 100 : 150 = 50 % de nouvelles pénuries en plus qu'en 2021. Trait blanc : pays médian ; bande bleue : la moitié des pays ; bande orange : hiver 2022-23."
                   + (f" Sans base 2021 : {', '.join(NOMS[p] for p in SANS_BASE)}." if SANS_BASE else "")),
         case("Ce sont surtout les mêmes médicaments qui reviennent", [
             html.P(id="lecture-revient", className="lecture"), graphe("revient"),
             ],
              classe="c-revient", filtres="p", aide="Indice 2021 = 100. L'écart entre les deux courbes = des substances qui manquent plusieurs fois."),
-        case("La demande d'amoxicilline s'envole, la pénurie suit", [
+        case("Amoxicilline : les ventes bondissent, les pénuries suivent", [
             html.P(fig_amoxicilline_lien()[1], className="histoire"), graphe_fixe("amox-lien", fig_amoxicilline_lien()[0])],
              classe="c-lien", filtres="fixe",
-             aide="Haut : boîtes d'amoxicilline vendues par mois en France. Bas : nombre de pays où une nouvelle pénurie commence. Bande orange : hiver 2022-23. Sur l'ensemble des classes, le lien ventes-pénuries est faible : ce cas est une exception."),
+             aide="Haut : boîtes d'amoxicilline vendues en France chaque mois. Bas : nombre de pays (sur 6) où une nouvelle pénurie d'amoxicilline commence ce mois-là. Les ventes bondissent en octobre 2022 (ligne pointillée), puis plus de pays manquent. Bande orange : hiver 2022-23. C'est une exception : sur l'ensemble des médicaments, le lien ventes-pénuries est faible."),
         case("Les pénuries voyagent : l'amoxicilline a traversé l'Europe en un an", [
             html.P(id="lecture-vague", className="lecture"), graphe("vague"),
             ],
@@ -1783,41 +1802,13 @@ def fig_vague(pays):
 MOIS_NOMS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
 
 
-def fig_saison(debut, fin, pays):
-    """Calendrier année × mois : écart de chaque mois à la moyenne de son année (médiane des pays)."""
-    d = dans(FLUX, debut, fin, pays).dropna(subset=["nouvelles"]).copy()
-    d["annee"], d["m"] = d["mois"].dt.year, d["mois"].dt.month
-    obs = d.groupby(["pays", "annee"])["nouvelles"].transform("size")
-    d = d[obs >= 11]
-    moy = d.groupby(["pays", "annee"])["nouvelles"].transform("mean")
-    d["ecart"] = (d["nouvelles"] / moy - 1) * 100
-    z = d.groupby(["annee", "m"])["ecart"].median().unstack().reindex(columns=range(1, 13))
-    fig = go.Figure()
-    if z.empty:
-        return fig, "Pas d'année complète avec ces filtres."
-    fig.add_heatmap(z=z.values, x=MOIS_NOMS, y=[str(a) for a in z.index], zmid=0, zmin=-40, zmax=40,
-                    colorscale=[[0, "#5a8ee6"], [0.5, GRILLE_C], [1, "#d9776a"]], showscale=False, xgap=3, ygap=3,
-                    text=[[("" if np.isnan(v) else f"{v:+.0f}") for v in r] for r in z.values], texttemplate="%{text}",
-                    textfont=dict(size=12, color=ENCRE),
-                    hovertemplate="%{x} %{y} : %{z:+.0f} % par rapport au mois moyen de l'année<extra></extra>")
-    mise_en_page(fig, None, xaxis=dict(side="top", showgrid=False), yaxis=dict(autorange="reversed", showgrid=False),
-                 margin=dict(l=10, r=10, t=20, b=6))
-    prof = z.median()
-    hi, lo = prof.idxmax(), prof.idxmin()
-    lecture = ["Mois le plus touché : ", html.B(f"{MOIS_NOMS[hi - 1]} +{prof[hi]:.0f} %"),
-               f" · {MOIS_NOMS[lo - 1]} {prof[lo]:+.0f} %".replace("-", "−")]
-    return fig, lecture
-
-
 FENETRE_MEDIANE = 5   # mois de la moyenne glissante centrée sur la médiane des pays (déjà lissés sur 3 mois)
 
 
 @app.callback(Output("indice", "figure"), Output("lecture-indice", "children"), Input("debut", "value"),
-              Input("fin", "value"), Input("pays", "value"), Input("pays-actif", "data"), Input("vue-indice", "value"))
-def fig_indice(debut, fin, pays, actif, vue="temps"):
+              Input("fin", "value"), Input("pays", "value"), Input("pays-actif", "data"))
+def fig_indice(debut, fin, pays, actif):
     """Indice 2021 = 100 : médiane des pays lissée, ses valeurs brutes en points, la moitié centrale des pays en bande."""
-    if vue == "saison":
-        return fig_saison(debut, fin, pays)
     d = dans(INDICE, debut, fin, pays)
     fig = go.Figure()
     actif = actif if actif in BASE21.index else None
@@ -1933,9 +1924,9 @@ def vue_relations():
             html.Div(id="lecture-copen", className="texte-carte")],
             className="carte-liens"), classe="c-copen", filtres="p", aide="Plus l'arc est épais, plus deux pays manquent des mêmes substances la même année. ×2 = deux fois plus souvent que le hasard ; ×1 = aucun lien."),
         case("Durée selon la cause", [html.P(id="lecture-cause", className="lecture"), graphe("violons-cause")], classe="c-cause", filtres="pp", aide="4 pays publient une cause. Point : durée médiane. Trait épais : la moitié centrale des pénuries. Trait fin : 8 pénuries sur 10."),
-        case("Quand un médicament manque, ses substituts suivent", [
+        case("Un médicament qui manque fait-il manquer ses remplaçants ?", [
             html.P(id="lecture-substituts", className="lecture"), graphe("substituts"),
-            ], classe="c-subst", filtres="fixe", aide="Quand une substance manque, ses substituts manquent-ils plus souvent le même mois ? Gris : mois témoin ; bleu : mois de pénurie. Si l'intervalle ne touche pas 0, l'effet est réel."),
+            ], classe="c-subst", filtres="fixe", aide="Pour 100 mois, combien de fois un médicament de remplacement manque-t-il ? Gris : un mois normal ; bleu : le mois où le médicament d'origine manque. L'écart est petit mais réel (il ne peut pas venir du hasard)."),
         case("Un laboratoire qui signale une pénurie en signale d'autres", [
             html.P(id="lecture-labo", className="lecture"), graphe("cascade-labo"),
             ], classe="c-labo", filtres="fixe", aide="France, 2021-2024. Après un signalement, probabilité que le même laboratoire en fasse un autre dans les 3 mois. Souvent une cause commune (usine, principe actif)."),
@@ -2035,34 +2026,29 @@ def tableau_lifts(tri):
 
 @app.callback(Output("substituts", "figure"), Output("lecture-substituts", "children"), Input("onglet", "value"))
 def fig_substituts(_):
-    """Haltères : risque du substitut un mois témoin (gris) puis le mois où le médicament manque (bleu)."""
-    sources = RECHERCHE["diffusion"]
-    noms = {"data.ansm, toutes déclarations": "Toutes les déclarations", "data.ansm, ruptures avérées": "Ruptures avérées",
-            "signalements annuels (CIS depuis 2022)": "Signalements annuels"}
+    """Pour 100 mois : combien de fois un remplaçant manque-t-il, un mois normal puis le mois où le médicament manque ?"""
+    sources = RECHERCHE["diffusion"][:2]   # alertes et ruptures, puis ruptures confirmées seulement
+    noms = {"data.ansm, toutes déclarations": "Alertes et ruptures", "data.ansm, ruptures avérées": "Ruptures confirmées"}
+    lignes = [noms.get(s["source"], s["source"]) for s in sources][::-1]
+    normal = [100 * s["risque_temoin"] for s in sources][::-1]
+    manque = [100 * s["risque_evenement"] for s in sources][::-1]
     fig = go.Figure()
-    for s in sources[::-1]:
-        y = noms.get(s["source"], s["source"])
-        a, b, e = 100 * s["risque_temoin"], 100 * s["risque_evenement"], s["ecart"]
-        fig.add_scatter(x=[a, b], y=[y, y], mode="lines", line=dict(color="#3a3f4a", width=3), hoverinfo="skip",
-                        showlegend=False)
-        fig.add_scatter(x=[a], y=[y], mode="markers", marker=dict(color="#b4bbc8", size=12), showlegend=False,
-                        hovertemplate=f"{y} · mois témoin : {a:.1f} %<extra></extra>")
-        fig.add_scatter(x=[b], y=[y], mode="markers+text", marker=dict(color=ACCENT, size=14),
-                        text=[f"<b>+{100 * e['moyenne']:.1f} pt</b>  [{100 * e['bas']:.1f} ; {100 * e['haut']:.1f}]"
-                              .replace(".", ",")], textposition="middle right", textfont=dict(color=ENCRE, size=12.5),
-                        showlegend=False, hovertemplate=f"{y} · mois de la pénurie : {b:.1f} %<extra></extra>")
-    haut = max(100 * s["risque_evenement"] for s in sources)
-    fig.add_annotation(xref="paper", x=0, y=1.02, yref="paper", yanchor="bottom", showarrow=False, xanchor="left",
-                       text="<span style='color:#b4bbc8'>●</span> mois témoin   "
-                            f"<span style='color:{ACCENT}'>●</span> mois où le médicament manque",
-                       font=dict(color=ENCRE, size=12))
-    mise_en_page(fig, None, hovermode="closest", xaxis=dict(ticksuffix=" %", range=[0, haut * 1.9], title="risque de pénurie du substitut"),
-                 yaxis=dict(showgrid=False, automargin=True), margin=dict(l=10, r=10, t=22, b=10))
+    fig.add_bar(y=lignes, x=normal, orientation="h", name="un mois normal", marker_color="#b4bbc8", width=0.34,
+                text=[f"{v:.0f} sur 100" for v in normal], textposition="outside", textfont=dict(color=ENCRE, size=12.5),
+                cliponaxis=False, hovertemplate="%{y} · mois normal : %{x:.1f} sur 100<extra></extra>")
+    fig.add_bar(y=lignes, x=manque, orientation="h", name="le mois où le médicament manque", marker_color=ACCENT,
+                width=0.34, text=[f"<b>{v:.0f} sur 100</b>" for v in manque], textposition="outside",
+                textfont=dict(color=ENCRE, size=12.5), cliponaxis=False,
+                hovertemplate="%{y} · mois de la pénurie : %{x:.1f} sur 100<extra></extra>")
+    mise_en_page(fig, None, hovermode="closest", barmode="group", bargap=0.35, bargroupgap=0.08,
+                 xaxis=dict(showticklabels=False, showgrid=False, range=[0, max(manque) * 1.5]),
+                 yaxis=dict(showgrid=False, automargin=True),
+                 legend=dict(orientation="h", yref="paper", y=1.0, yanchor="bottom", x=0, font=dict(size=12.5), traceorder="normal"),
+                 margin=dict(l=10, r=10, t=30, b=6))
     s = sources[0]
-    v = s["ventes_substituts"]
-    lecture = [f"Risque {pct(s['risque_temoin'])} → {pct(s['risque_evenement'])} · ",
-               html.B(f"+{100 * s['ecart']['moyenne']:.1f} pt".replace(".", ",")),
-               " · ventes " + f"{100 * v['moyenne']:+.1f}".replace(".", ",").replace("-", "−") + " %"]
+    lecture = [html.B("Oui, mais à peine : "),
+               f"un remplaçant manque {100 * s['risque_evenement']:.0f} mois sur 100 quand le médicament manque, "
+               f"contre {100 * s['risque_temoin']:.0f} sur 100 en temps normal."]
     return fig, lecture
 
 
@@ -2164,6 +2150,40 @@ def fig_xy(vx, vy, vz, mode):
     if not np.isnan(s_adj) and abs(s_adj) < abs(s_) / 2:
         lecture.append(f" · passe surtout par « {tiers} »")
     return fig, badges, lecture
+
+
+def spearman_paire(a, b):
+    """Même calcul que les statistiques du nuage : lignes complètes, substances vendues si les boîtes interviennent."""
+    t = SUBV.dropna(subset=[a, b])
+    if "boites_2024" in (a, b):
+        t = t[t["boites_2024"] > 0]
+    return spearmanr(t[a], t[b])[0]
+
+
+def matrice_correlations():
+    """Corrélations de Spearman entre les six variables, ordonnées par clustering hiérarchique (comme une clustermap)."""
+    v = list(VARS_SUBST)
+    m = pd.DataFrame([[1.0 if a == b else spearman_paire(a, b) for b in v] for a in v], index=v, columns=v)
+    ordre = [v[i] for i in leaves_list(linkage(1 - m.abs().to_numpy()[np.triu_indices(len(v), 1)], "average"))]
+    return m.loc[ordre, ordre]
+
+
+MATRICE_CORR = matrice_correlations()
+DIVERGENT = [[0, "#d9776a"], [0.5, "#262a33"], [1, "#5b8bec"]]   # négatif rouge, zéro neutre, positif bleu
+
+
+def fig_matrice_corr():
+    """Carte de chaleur des corrélations, cases dans l'ordre du clustering : les variables liées sont voisines."""
+    m = MATRICE_CORR
+    cles = list(m.index)
+    noms = [COURTS[c] for c in cles]
+    texte = [["" if a == b else dec(m.loc[a, b], 2) for b in cles] for a in cles]
+    fig = go.Figure(go.Heatmap(z=m.to_numpy(), x=noms, y=noms, zmin=-1, zmax=1, colorscale=DIVERGENT, showscale=False,
+                               xgap=2, ygap=2, text=texte, texttemplate="%{text}", textfont=dict(size=10, color="#fff"),
+                               hovertemplate="%{y} × %{x} : %{z:.2f}<extra></extra>"))
+    return mise_en_page(fig, None, margin=dict(l=4, r=4, t=4, b=4),
+                        xaxis=dict(showticklabels=False, showgrid=False),
+                        yaxis=dict(autorange="reversed", showgrid=False, tickfont=dict(size=11)))
 
 
 @app.callback(Output("violons-cause", "figure"), Output("lecture-cause", "children"), Input("debut", "value"),
@@ -2340,7 +2360,9 @@ def liste_atypiques(jeu):
 
 # ================================================================== 5. Fiche substance
 FREQ = DEB.groupby("atc5").size().sort_values(ascending=False)
-CAND = [a for a in FREQ.index if a in NOM_SUBST][:500]
+# Toutes les substances cliquables (barres, nuage ACP) : les plus souvent en pénurie d'abord, puis celles du nuage jamais touchées
+CAND = [a for a in FREQ.index if a in NOM_SUBST]
+CAND += [a for a in JEU.profils.base["atc5"] if a in NOM_SUBST and a not in set(CAND)]
 OPTIONS_SUBS = [{"label": f"{NOM_SUBST.get(a, a)} ({a})", "value": a} for a in CAND]
 
 
@@ -2366,10 +2388,17 @@ def vue_substance():
                          className="acp-graphe"),
                 html.Div([html.P([html.B(f"{int(JEU.profils.base['atypique'].sum())} substances"),
                                   " ne ressemblent à aucune autre"], className="histoire"),
-                          liste_atypiques(JEU)], className="acp-liste"),
+                          liste_atypiques(JEU),
+                          html.Div([html.Span("Les variables deux à deux", className="titre-petit"),
+                                    info("Corrélation de Spearman entre les six variables (−1 à 1). Bleu : elles "
+                                         "montent ensemble ; rouge : l'une monte quand l'autre baisse. Les cases sont "
+                                         "rangées par clustering hiérarchique (comme une clustermap) : les variables "
+                                         "liées sont voisines. Le nuage d'une paire : onglet Relations.")],
+                                   className="titre-matrice"),
+                          graphe_fixe("matrice-corr", fig_matrice_corr())], className="acp-liste"),
             ], className="acp-fusion")],
              classe="c-acp", filtres="fixe", clic="Cliquez une substance",
-             aide=f"Un point = une substance vendue en France ({fmt(len(JEU.profils.base))}). Couleur : {JEU.profils.k} groupes (k-means). Cercle rouge et liste : les plus atypiques. Cliquez un point pour ouvrir la fiche."),
+             aide=f"Un point = une substance vendue en France ({fmt(len(JEU.profils.base))}). Couleur : {JEU.profils.k} groupes (k-means, nombre choisi par le score de silhouette : {dec(JEU.profils.silhouette, 2)}). Flèches : poids des variables sur les axes. Cercle rouge et liste : les plus atypiques (Isolation Forest). Cliquez un point pour ouvrir la fiche."),
     ], className="ecran substance")
 
 
@@ -2514,7 +2543,7 @@ def vue_gravite():
               "Fiches publiques de l'ANSM, par année de début. Rupture = plus aucune boîte ; tension = approvisionnement réduit.",
               "c-annees"),
         carte("duree", "Une rupture dure-t-elle plus qu'une tension ?",
-              "Part des pénuries encore en cours après n mois. Pointillé : la moitié est terminée.", "c-duree"),
+              "Durée médiane : la moitié des pénuries dure moins, l'autre moitié plus. Entre parenthèses : le nombre de pénuries.", "c-duree"),
         carte("ration", "Rationnement et pénuries longues vont ensemble",
               "Pénuries avec rationnement (boîtes distribuées au compte-gouttes) comparées aux autres. Un lien, pas une cause.", "c-ration"),
         carte("causes", "Ce que les laboratoires déclarent comme cause",
@@ -2586,7 +2615,20 @@ def carte_duree(debut, fin):
                if len(g := e[e["gravite"] == cle]) >= 30]
     if len(groupes) < 2:
         return vide("Trop peu de pénuries sur la période pour comparer.")
-    fig, med = fig_deux_survies(groupes)
+    # Deux courbes de survie quasi identiques se superposent : on montre directement la durée médiane de chacune
+    med = {nom: mediane_km(*kaplan_meier(duree, termine)) for nom, _, duree, termine in groupes}
+    nb = {nom: len(duree) for nom, _, duree, _ in groupes}
+    mois = {nom: m / 30.44 for nom, m in med.items()}
+    fig = go.Figure(go.Bar(
+        y=[f"{nom} ({fmt(nb[nom])})" for nom in mois][::-1], x=list(mois.values())[::-1], orientation="h",
+        marker_color=[c for _, c, _, _ in groupes][::-1], width=0.5, textposition="outside", cliponaxis=False,
+        text=[f"<b>{mois_txt(med[nom])}</b>" for nom in mois][::-1], textfont=dict(color=ENCRE, size=16),
+        hovertemplate="%{y} : durée médiane %{x:.1f} mois<extra></extra>"))
+    fig.add_annotation(xref="paper", yref="paper", x=0, y=1.0, yanchor="bottom", xanchor="left", showarrow=False,
+                       text="durée médiane d'une pénurie",
+                       font=dict(color=ENCRE, size=12.5))
+    mise_en_page(fig, None, hovermode="closest", xaxis=dict(visible=False, range=[0, max(mois.values()) * 1.5]),
+                 yaxis=dict(showgrid=False, automargin=True, tickfont=dict(size=13)), margin=dict(l=10, r=10, t=26, b=6))
     lecture = ["Médiane : rupture ", html.B(mois_txt(med["Rupture"])), " · tension ", html.B(mois_txt(med["Tension"]))]
     ecart = abs(med["Rupture"] - med["Tension"]) / 30.44
     return ("Non, pas vraiment" if ecart < 1.5 else "Oui"), lecture, fig
@@ -2843,18 +2885,81 @@ def vue_constats():
     ], className="ecran conclusions-vue")
 
 
+# ================================================================== Accueil et Sources
+PAGES_SANS_FILTRES = ("constats", "accueil", "sources")
+
+
+def lien_onglet(cle, contenu, classe, rang):
+    """Bouton qui ouvre un onglet (même mécanisme que « À retenir »)."""
+    return html.Button(contenu, id={"type": "aller", "v": cle, "i": f"{classe}{rang}"}, className=classe,
+                       title=f"Ouvrir l'onglet {dict(VUES)[cle]}")
+
+
+def vue_accueil():
+    """Accueil : le problème en une phrase, les quatre questions, le mode d'emploi en quatre mots."""
+    chiffres = stats_ligne([(fmt(len(EPI)), "épisodes de pénurie"), ("7", "pays"),
+                            (fmt(N_SUBST_PENURIE), "substances"), ("2019–2025", "période")])
+    return html.Div([
+        html.Section([
+            html.Div("Projet DALAS · Analyse exploratoire", className="surtitre"),
+            html.H1("Les pénuries de médicaments augmentent-elles en Europe ?", className="titre-accueil"),
+            html.P(["Nous avons réuni les registres de ", html.B("7 pays"), ", dont la ", html.B("France"), "."],
+                   className="intro-accueil"),
+            html.Div(chiffres, className="stats grands-chiffres"),
+        ], className="c-hero"),
+        case("Nos quatre questions", [html.Div([
+            lien_onglet(k, [html.Div([html.Div(q, className="q-titre"), html.Div(t, className="q-texte")]),
+                            html.Span("→", className="q-fleche")], "question-accueil", n)
+            for n, q, t, k in QUESTIONS_PROJET], className="liste-questions")],
+             classe="c-questions", aide="Cliquez une question : l'onglet qui y répond s'ouvre."),
+        case("Comment l'utiliser", [html.Ul([html.Li([html.B(t), html.Span(x)]) for t, x in MODE_EMPLOI],
+                                            className="mode-emploi")], classe="c-emploi"),
+    ], className="ecran accueil")
+
+
+def ligne_source(champs, classe):
+    return html.Div([html.Div(c, className=f"col-{i}") for i, c in enumerate(champs)], className=f"ligne-source {classe}")
+
+
+def adresse(url):
+    """Adresse affichée sans « https:// », cliquable (nouvel onglet, sans transmettre la page d'origine)."""
+    return html.A(url, href="https://" + url, target="_blank", rel="noopener noreferrer", className="adresse")
+
+
+def vue_sources():
+    """Sources : chaque registre, chaque table complémentaire, avec organisme, contenu, période et adresse."""
+    registres = [ligne_source([html.B(pays), [html.Div(ag, className="agence"), html.Div(contenu, className="contenu-source")],
+                               periode, [adresse(url), html.Div(comment, className="comment-source")]], "r")
+                 for pays, ag, contenu, periode, url, comment in REGISTRES]
+    complements = [ligne_source([html.B(nom), [html.Div(org, className="agence"), html.Div(contenu, className="contenu-source")],
+                                 periode, [adresse(url), html.Div("Sert à : " + usage, className="comment-source")]], "r")
+                   for nom, org, contenu, periode, url, usage in COMPLEMENTS]
+    entete = ligne_source(["", "Organisme et contenu", "Depuis", "Adresse et mode de collecte"], "t")
+    return html.Div([
+        case("Les sept registres de pénuries", [entete, *registres], classe="c-registres", large=True,
+             aide="Une agence par pays. Chacune publie ce qu'elle veut : on compare les évolutions, pas les niveaux."),
+        case("Données françaises et références", [ligne_source(["", "Organisme et contenu", "Période", "Adresse et usage"], "t"),
+                                                  *complements], classe="c-complements", large=True,
+             aide="Ce qui sert à relier chaque pénurie à une substance, à des ventes et à une cause."),
+        case("Comment elles ont été obtenues", [html.Div([html.Div([html.B(t), html.Span(x)], className="point-source")
+                                                          for t, x in COMMENT], className="points-source"),
+                                                html.P(ECARTEES, className="note-ecartees")],
+             classe="c-comment", large=True),
+    ], className="ecran sources")
+
+
 # ================================================================== routage
 @app.callback(Output("barre-filtres", "className"), Input("onglet", "value"))
 def barre_selon_onglet(onglet):
     """Profils et Conclusions portent sur toutes les données : les filtres y sont remplacés par une note."""
-    return "barre-filtres" + (" masquee" if onglet == "constats" else "")
+    return "barre-filtres" + (" masquee" if onglet in PAGES_SANS_FILTRES else "")
 
 
 @app.callback(Output("vue", "children"), Input("onglet", "value"))
 def afficher(onglet):
     return {"apercu": vue_apercu, "distributions": vue_distributions, "evolution": vue_evolution,
             "relations": vue_relations, "substance": vue_substance, "gravite": vue_gravite,
-            "constats": vue_constats}[onglet]()
+            "constats": vue_constats, "accueil": vue_accueil, "sources": vue_sources}[onglet]()
 
 
 if __name__ == "__main__":

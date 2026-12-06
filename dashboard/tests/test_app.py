@@ -56,9 +56,8 @@ def test_allemagne_exclue_des_pays_complets():
 
 
 @pytest.mark.parametrize("pays", [TOUS, ["FR"], ["DE"], []])
-@pytest.mark.parametrize("vue", ["temps", "saison"])
-def test_indice_filtres_limites(pays, vue):
-    assert app.fig_indice(DEBUT, FIN, pays, None, vue) is not None
+def test_indice_filtres_limites(pays):
+    assert app.fig_indice(DEBUT, FIN, pays, None) is not None
 
 
 @pytest.mark.parametrize("pays", [TOUS, ["FR"], ["DE", "SK"], []])
@@ -66,8 +65,7 @@ def test_indice_filtres_limites(pays, vue):
 def test_figures_filtrees_ne_plantent_pas(pays, debut, fin):
     for f in (lambda: app.fig_survie(debut, fin, pays, "FR"), lambda: app.fig_causes(debut, fin, pays),
               lambda: app.fig_causes_pays(debut, fin, pays), lambda: app.fig_concentration(debut, fin, pays),
-              lambda: app.fig_revient(pays), lambda: app.fig_vague(pays), lambda: app.fig_copenurie(pays),
-              lambda: app.fig_saison(debut, fin, pays)):
+              lambda: app.fig_revient(pays), lambda: app.fig_vague(pays), lambda: app.fig_copenurie(pays)):
         assert f() is not None
 
 
@@ -78,9 +76,27 @@ def test_acp_substances_a_des_points_et_atypiques():
 
 
 @pytest.mark.parametrize("onglet", ["vue_apercu", "vue_distributions", "vue_evolution", "vue_relations",
-                                    "vue_gravite", "vue_substance", "vue_constats"])
+                                    "vue_gravite", "vue_substance", "vue_constats", "vue_accueil", "vue_sources"])
 def test_chaque_onglet_se_construit(onglet):
     fonction = getattr(app, onglet, None)
     if fonction is None:
         pytest.skip(f"{onglet} absent")
     assert fonction() is not None
+
+
+def test_toute_substance_du_nuage_acp_est_cliquable():
+    """Un clic sur n'importe quel point de l'ACP doit pouvoir choisir la substance (liste déroulante complète)."""
+    cliquables = set(app.CAND)
+    assert set(app.JEU.profils.base["atc5"]) <= cliquables
+
+
+def test_fiche_substance_sans_pénurie_ne_plante_pas():
+    touchees = set(app.DEB["atc5"])
+    jamais_touchee = next(a for a in app.CAND if a not in touchees)
+    fig_pays, fig_ventes, phrase, histoire = app.fiche_substance(jamais_touchee, DEBUT, FIN, TOUS)
+    assert fig_pays is not None and phrase
+
+
+def test_duree_rupture_tension_affiche_deux_barres():
+    verdict, lecture, fig = app.carte_duree(DEBUT, FIN)
+    assert len(fig.data[0].x) == 2 and verdict in ("Non, pas vraiment", "Oui")
