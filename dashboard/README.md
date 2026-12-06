@@ -1,52 +1,62 @@
-# Dashboard (TME6)
+# Pénuries de médicaments en Europe — dashboard (livrable 2)
 
-Application web locale (Plotly Dash) pour explorer le dataset : les pénuries publiées en France, en Italie et en
-Allemagne, les signalements de rupture à l'ANSM, la consommation de l'Assurance Maladie et le panel `panel_fr`. Le
-dashboard montre les données ; il ne contient aucun modèle.
+Application Dash d'analyse exploratoire du projet DALAS : pénuries de médicaments dans 7 pays européens (France, Italie,
+Allemagne, Norvège, Suède, Tchéquie, Slovaquie), 2019-2025. Groupe : Ozan Taskin, Rahim Belkacemi.
 
-## Lancer
+## Lancer (une seule commande)
 
-Python 3.11 ou plus récent, depuis la racine du projet :
-
-```bash
-python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
-.venv/bin/python dashboard/app.py
-```
-
-Puis ouvrir <http://127.0.0.1:8050>. Le dashboard ne lit que `dashboard/donnees/` (environ 1 Mo, versionné) :
-**pas besoin de télécharger ni de reconstruire les 500 Mo de données**.
-
-Pour régénérer ces tables après une mise à jour du dataset (il faut alors `data/`) :
+Il faut seulement **Python 3.11 ou plus récent** et une connexion Internet à la première exécution. Depuis ce dossier :
 
 ```bash
-.venv/bin/python -m nettoyage                    # data/clean et data/final
-.venv/bin/python dashboard/construire_donnees.py # dashboard/donnees/
+python3 lancer.py
 ```
 
-## Les six vues
+Sous Windows : `python lancer.py`.
 
-| Onglet | Ce qu'il montre | Pourquoi cette forme |
-|---|---|---|
-| **Dans le temps** | pénuries en cours ou nouvelles par mois et par pays (effectif ou indice 2025 = 100) ; frise des photos archivées ; saisonnalité des signalements ANSM (année × mois) ; concentration des signalements par laboratoire | séries temporelles ; l'indice compare des agences aux définitions différentes ; les mois dans un trou de plus de 3 mois entre deux photos ne sont pas tracés (Italie 12/2025 → 08/2026) ; axe log pour les 557 laboratoires |
-| **Classes thérapeutiques** | arbre ATC (classe → sous-classe → substance) coloré par signalements ou nombre de pays touchés, lié à une carte de chaleur sous-classe ATC2 × mois (clic sur l'arbre = filtre, clic sur une case = liste des substances) | hiérarchie ; 54 sous-classes d'au moins 5 substances, lignes ordonnées par clustering de Ward, couleur log pour une mesure asymétrique |
-| **Durées et causes** | durée des pénuries terminées par pays (boîtes ou courbe cumulée, axe log) ; causes publiées (Italie, Allemagne) et gravité (France) | durées très asymétriques ; libellés regroupés par mots-clés |
-| **Pays comparés** | part des pénuries simultanées entre deux pays (même substance, même mois) ; corrélations de Spearman entre variables par substance | prépare Q2 ; Spearman car les variables sont asymétriques |
-| **Fiche substance** | épisodes dans les 3 pays (Gantt), signalements, consommation, voisines de même ATC4 | épisodes avec début et fin ; les voisines préparent Q1 |
-| **Panel et qualité** | la cible mois par mois avec les jeux entraînement / validation / test ; les signaux disponibles chaque mois (gris = non couvert) ; valeurs vides et leur raison ; qualité des sources | une absence de données est grise, jamais un zéro |
+Le lanceur fait tout seul : création d'un environnement isolé (`.venv`, rien n'est installé sur le système), installation
+des dépendances (1 à 2 minutes, la première fois seulement), démarrage et ouverture du navigateur sur
+http://127.0.0.1:8050. Si ce port est occupé, il en choisit un autre et l'affiche. `Ctrl+C` arrête le dashboard.
+
+Si le navigateur ne s'ouvre pas, copier l'adresse affichée dans le terminal. Le fond de la carte demande Internet ;
+tout le reste fonctionne hors ligne.
+
+## Contenu : sept onglets
+
+| Onglet | Question |
+|---|---|
+| Vue d'ensemble | Que contient le jeu de données ? Les quatre résultats principaux, la carte des 7 sources, ce qui manque |
+| Distributions | Combien de temps dure une pénurie ? Qui est le plus touché ? (une variable à la fois) |
+| Évolution | Le marché est-il saisonnier ? Les pénuries augmentent-elles ? Se propagent-elles d'un pays à l'autre ? |
+| Relations | Quelles variables varient ensemble ? Quels pays manquent des mêmes substances ? |
+| Gravité (France) | Une alerte annonce-t-elle une rupture ? Une rupture dure-t-elle plus qu'une tension ? |
+| Substance | Fiche d'une substance, ACP et substances atypiques |
+| Conclusions | Huit constats en un visuel chacun |
+
+Les filtres du haut (période, pays, « en avant ») s'appliquent aux cartes marquées d'une pastille de filtre ; les autres
+sont indiquées « non filtrée ». Le point « i » de chaque carte explique comment la lire.
+
+## Tests
+
+```bash
+python3 lancer.py --tests
+```
+
+49 tests (analyse multivariée, formats, figures avec filtres limites, construction de chaque onglet).
 
 ## Fichiers
 
-- `app.py` : l'application (mise en page, graphiques, interactions).
-- `construire_donnees.py` : lit `data/clean/` et `data/final/`, écrit `donnees/`.
-- `donnees/` : tables résumées (épisodes, substances, séries mensuelles, signalements, consommation, co-occurrences,
-  résumé du panel) et `meta.json` (couverture, valeurs vides, ordres de clustering).
-- `assets/style.css` : la mise en forme (chargée automatiquement par Dash).
+- `lancer.py` : lanceur (Windows, macOS, Linux).
+- `app.py` : l'application (mise en page, graphiques, interactions) ; `assets/style.css` : thème sombre.
+- `multivarie.py`, `profils_jeux.py` : ACP, groupes k-means et substances atypiques (Isolation Forest).
+- `donnees/` : tables résumées (environ 7 Mo). Le dashboard n'a pas besoin du dataset complet.
+- `construire_donnees.py`, `preparer_donnees.py`, `profil_tables.py` : reconstruisent `donnees/` depuis le dataset du
+  projet (dépôt complet, dossier `dataset/`). Inutiles pour lancer le dashboard.
+- `tests/` : tests pytest. `requirements.txt` : dépendances du dashboard ; `requirements-dev.txt` : plus pytest.
 
-## Limites à garder en tête
+## À garder en tête
 
-- Chaque agence a sa propre définition de la pénurie : l'Italie recense chaque présentation, la France seulement les
-  médicaments d'intérêt thérapeutique majeur. Comparer les évolutions (indice), pas les niveaux.
-- Les trois pays ne sont connus que par des photos archivées : entre deux photos, une pénurie courte peut passer
-  inaperçue, et les dates de fin sont approximatives.
-- La mise en forme est claire uniquement (pas de thème sombre).
+- Chaque agence définit la pénurie à sa façon : on compare des évolutions, pas des niveaux. La France vient des
+  signalements des laboratoires à l'ANSM, plus larges que les registres des autres pays.
+- L'Allemagne n'est suivie que depuis 07/2024 : elle est exclue des tendances et saisonnalités.
+- Les mois sans source fiable restent vides, jamais comptés comme zéro.
+- Une pénurie = une substance (code ATC5), pour ne pas gonfler les pays qui déclarent chaque dosage.

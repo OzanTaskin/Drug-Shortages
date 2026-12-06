@@ -1,0 +1,88 @@
+{
+ "diffusion": [
+  {
+   "source": "data.ansm, toutes déclarations",
+   "evenements": 4744,
+   "risque_evenement": 0.0782,
+   "risque_temoin": 0.0674,
+   "ecart": {
+    "moyenne": 0.0112,
+    "bas": 0.0068,
+    "haut": 0.0159
+   },
+   "ecart_autre_labo": {
+    "moyenne": 0.011,
+    "bas": 0.0064,
+    "haut": 0.0158
+   },
+   "ventes_substituts": {
+    "moyenne": -0.0032,
+    "bas": -0.0133,
+    "haut": 0.0075
+   }
+  },
+  {
+   "source": "data.ansm, ruptures avérées",
+   "evenements": 2208,
+   "risque_evenement": 0.0385,
+   "risque_temoin": 0.0301,
+   "ecart": {
+    "moyenne": 0.0083,
+    "bas": 0.0042,
+    "haut": 0.0122
+   },
+   "ecart_autre_labo": {
+    "moyenne": 0.0084,
+    "bas": 0.0045,
+    "haut": 0.0126
+   },
+   "ventes_substituts": {
+    "moyenne": -0.001,
+    "bas": -0.0154,
+    "haut": 0.0134
+   }
+  },
+  {
+   "source": "signalements annuels (CIS depuis 2022)",
+   "evenements": 6264,
+   "risque_evenement": 0.0898,
+   "risque_temoin": 0.0793,
+   "ecart": {
+    "moyenne": 0.0106,
+    "bas": 0.0063,
+    "haut": 0.0148
+   },
+   "ecart_autre_labo": {
+    "moyenne": 0.0106,
+    "bas": 0.0062,
+    "haut": 0.0149
+   },
+   "ventes_substituts": {
+    "moyenne": -0.0058,
+    "bas": -0.0153,
+    "haut": 0.003
+   }
+  }
+ ],
+ "cascade": {
+  "definitions": {
+   "horizon": "92 jours",
+   "calme": "aucune déclaration du labo dans les 180 jours précédents",
+   "nouveau_cis": "CIS du labo déclaré dans (t, t+92 j], ni déclaré le jour t ni dans les 180 j précédents",
+   "tests": [
+    "2023-01-01",
+    "2023-07-01",
+    "2024-01-01"
+   ],
+   "entrainement": "événements <= début du test - 4 mois (cible entièrement observée)",
+   "ventes": "retardées de 7 mois (moyenne des mois k-12..k-7)"
+  },
+  "n": 3562,
+  "n_evenements": 306,
+  "taux": 0.0441,
+  "taux_si_meme_atc": 0.1609,
+  "taux_si_meme_atc4": 0.1387,
+  "taux_si_meme_forme": 0.068,
+  "taux_sinon": 0.0302
+ }
+}
