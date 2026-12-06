@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from multivarie import calculer, en_log
+from analyse.multivarie import calculer, en_log
 
 
 @pytest.fixture

@@ -43,15 +43,25 @@ python3 lancer.py --tests
 
 49 tests (analyse multivariée, formats, figures avec filtres limites, construction de chaque onglet).
 
-## Fichiers
+## Arborescence
 
-- `lancer.py` : lanceur (Windows, macOS, Linux).
-- `app.py` : l'application (mise en page, graphiques, interactions) ; `assets/style.css` : thème sombre.
-- `multivarie.py`, `profils_jeux.py` : ACP, groupes k-means et substances atypiques (Isolation Forest).
-- `donnees/` : tables résumées (environ 7 Mo). Le dashboard n'a pas besoin du dataset complet.
-- `construire_donnees.py`, `preparer_donnees.py`, `profil_tables.py` : reconstruisent `donnees/` depuis le dataset du
-  projet (dépôt complet, dossier `dataset/`). Inutiles pour lancer le dashboard.
-- `tests/` : tests pytest. `requirements.txt` : dépendances du dashboard ; `requirements-dev.txt` : plus pytest.
+```
+dashboard/
+├── lancer.py              lanceur en une commande (crée .venv, installe, ouvre le navigateur)
+├── app.py                 l'application Dash : mise en page, graphiques, interactions
+├── requirements.txt       dépendances ; requirements-dev.txt : plus pytest
+├── assets/
+│   └── style.css          thème sombre
+├── donnees/               tables résumées lues par l'application (parquet, json)
+├── analyse/               ACP, groupes k-means, substances atypiques (Isolation Forest)
+│   ├── multivarie.py
+│   └── profils_jeux.py
+├── outils/                reconstruction de donnees/ depuis le dataset complet (inutile pour lancer)
+│   ├── construire_donnees.py
+│   ├── preparer_donnees.py
+│   └── profil_tables.py
+└── tests/                 tests pytest (49)
+```
 
 ## À garder en tête
 

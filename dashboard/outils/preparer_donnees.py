@@ -20,7 +20,7 @@ from pathlib import Path
 
 import pandas as pd
 
-ICI = Path(__file__).resolve().parent
+ICI = Path(__file__).resolve().parents[1]   # dossier dashboard/
 DONNEES = ICI / "donnees"
 CLEAN = ICI.parent / "dataset" / "data" / "clean"
 MOIS = pd.date_range("2019-01-01", "2025-12-01", freq="MS")

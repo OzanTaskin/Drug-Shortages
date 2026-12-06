@@ -5,14 +5,14 @@ pas (la gravité n'existe qu'en France), ou il n'a de sens que pour une partie d
 pénurie en cours). Ces vides-là sont structurels : on les sépare des vrais manques, mesurés seulement sur les lignes
 où le champ existe.
 
-Lancer seul : `python profil_tables.py` (relit les tables du dataset, n'écrit que profil.json).
+Lancer seul : `python outils/profil_tables.py` (relit les tables du dataset, n'écrit que profil.json).
 """
 import json
 from pathlib import Path
 
 import pandas as pd
 
-ICI = Path(__file__).resolve().parent
+ICI = Path(__file__).resolve().parents[1]   # dossier dashboard/
 DONNEES = ICI / "donnees"
 DATA = ICI.parent / "dataset" / "data"
 NOMS = {"FR": "France", "IT": "Italie", "DE": "Allemagne", "NO": "Norvège", "SE": "Suède", "CZ": "Tchéquie",

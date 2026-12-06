@@ -4,7 +4,7 @@ Lit les tables nettoyées du dataset (dataset/data/clean et dataset/data/final, 
 quelques petites tables pré-agrégées, versionnées avec le dashboard : l'enseignant lance le dashboard sans
 avoir à reconstruire les 500 Mo de données.
 
-    .venv/bin/python dashboard/construire_donnees.py
+    .venv/bin/python dashboard/outils/construire_donnees.py
 """
 
 from __future__ import annotations
@@ -17,7 +17,7 @@ import numpy as np
 import pandas as pd
 from scipy.cluster.hierarchy import leaves_list, linkage
 
-ICI = Path(__file__).resolve().parent
+ICI = Path(__file__).resolve().parents[1]   # dossier dashboard/
 DATA = ICI.parent / "dataset" / "data"
 SORTIE = ICI / "donnees"
 

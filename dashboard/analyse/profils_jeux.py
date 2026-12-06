@@ -3,7 +3,7 @@ from dataclasses import dataclass
 
 import pandas as pd
 
-from multivarie import Profils, calculer
+from analyse.multivarie import Profils, calculer
 
 
 LIBELLES = {"boites_2024": "boîtes remboursées", "nb_presentations": "présentations", "nb_signalements": "signalements",

@@ -15,7 +15,7 @@ from plotly.subplots import make_subplots
 from scipy.cluster.hierarchy import leaves_list, linkage
 from scipy.stats import pearsonr, skew, spearmanr
 
-from profils_jeux import LIBELLES, jeu_substances
+from analyse.profils_jeux import LIBELLES, jeu_substances
 
 DONNEES = Path(__file__).resolve().parent / "donnees"
 
