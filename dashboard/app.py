@@ -2922,16 +2922,16 @@ def vue_accueil():
                              "précède-t-elle une rupture avérée ?) et aux causes déclarées par les laboratoires.")]),
         ], className="textes-accueil")], className="case c-themes"),
         case("Guide de lecture", [html.Div([
+            symbole(onglets, "Barre latérale : les onglets, ordonnés du général (Vue d'ensemble) au particulier "
+                             "(Substance), puis les conclusions et les sources."),
+            symbole(lexique, "En bas de la barre latérale : définitions des notions statistiques et du vocabulaire "
+                             "du domaine."),
             symbole(info("Comme ceci : chaque carte a son « i »."), "Au survol, le « i » précise ce que représente la carte et comment l'interpréter."),
             symbole(action("Cliquez un pays"), "Le graphique est interactif : un clic met un élément en avant ou en ouvre le détail."),
             symbole(filtre, "La carte dépend des filtres globaux (période, pays) ; l'étiquette rappelle leur valeur."),
             symbole(fixe, "La carte porte sur l'ensemble des données et ne dépend pas des filtres."),
             symbole(terme("mot souligné", "Comme ceci : la définition s'affiche au survol."),
                     "Terme technique : sa définition s'affiche au survol."),
-            symbole(onglets, "Barre latérale : les onglets, ordonnés du général (Vue d'ensemble) au particulier "
-                             "(Substance), puis les conclusions et les sources."),
-            symbole(lexique, "En bas de la barre latérale : définitions des notions statistiques et du vocabulaire "
-                             "du domaine."),
             symbole(en_avant, "« En avant » : met un pays en évidence dans tous les graphiques ; ↺ rétablit les "
                               "filtres d'origine."),
         ], className="legende-symboles")], classe="c-symboles"),
